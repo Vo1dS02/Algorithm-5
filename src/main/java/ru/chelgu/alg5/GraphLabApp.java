@@ -50,16 +50,18 @@ public final class GraphLabApp extends Application {
 
         Scene scene;
         Rectangle2D screen = Screen.getPrimary().getVisualBounds();
-        double sceneWidth = Math.min(1540, Math.max(980, screen.getWidth() - 20));
-        double sceneHeight = Math.min(920, Math.max(650, screen.getHeight() - 20));
+        // Оставляем запас на заголовок окна и панель задач, чтобы нижние
+        // элементы управления не уходили за пределы рабочей области.
+        double sceneWidth = Math.min(1540, Math.max(980, screen.getWidth() - 80));
+        double sceneHeight = Math.min(920, Math.max(620, screen.getHeight() - 100));
         root.setPrefSize(sceneWidth, sceneHeight);
         scene = new Scene(root, sceneWidth, sceneHeight);
         String theme = getClass().getResource(Ui.THEME).toExternalForm();
         scene.getStylesheets().add(theme);
         stage.setScene(scene);
         stage.setTitle("GraphLab 5 — алгоритмы на графах");
-        stage.setMinWidth(Math.min(1180, Math.max(960, screen.getWidth() - 40)));
-        stage.setMinHeight(Math.min(720, Math.max(620, screen.getHeight() - 80)));
+        stage.setMinWidth(Math.min(1180, Math.max(900, screen.getWidth() - 120)));
+        stage.setMinHeight(Math.min(720, Math.max(600, screen.getHeight() - 140)));
         installShortcuts(scene);
         select(0);
         stage.show();

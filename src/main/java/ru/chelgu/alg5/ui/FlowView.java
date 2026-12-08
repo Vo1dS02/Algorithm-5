@@ -23,12 +23,14 @@ public final class FlowView extends AbstractTaskView {
 
     private void buildControls() {
         Label note = Ui.caption("Ориентированная сеть. Пропускная способность и поток на каждой дуге "
-                + "отображаются в формате f/c. Остаточные дуги показываются пунктиром.");
+                + "отображаются в формате f/c. Остаточные дуги показываются пунктиром в контексте текущего шага.");
         note.setWrapText(true);
 
         HBox ends = new HBox(8, field("Исток", source), field("Сток", sink));
         HBox.setHgrow(ends.getChildren().get(0), Priority.ALWAYS);
         HBox.setHgrow(ends.getChildren().get(1), Priority.ALWAYS);
+        watchParameter(source);
+        watchParameter(sink);
 
         Button run = new Button("Найти максимальный поток");
         run.getStyleClass().addAll("primary-button", "wide-button");
@@ -36,6 +38,7 @@ public final class FlowView extends AbstractTaskView {
         run.setOnAction(event -> {
             if (source.getValue() == null || sink.getValue() == null) {
                 Dialogs.warning(owner(), "Не выбраны вершины", "Укажите исток и сток транспортной сети.");
+                setStatus("Проверьте: не выбраны исток и сток.");
                 return;
             }
             startRun(() -> MaxFlowAlgorithms.run(graph, source.getValue(), sink.getValue()));
@@ -91,7 +94,20 @@ public final class FlowView extends AbstractTaskView {
     }
 
     @Override
+    protected void parametersChanged() {
+        if (run != null) {
+            graph.clearFlows();
+        }
+        super.parametersChanged();
+        canvas.refresh();
+        refreshMeta();
+    }
+
+    @Override
     protected void onGraphChanged() {
+        graph.clearFlows();
+        canvas.refresh();
+        refreshMeta();
         refreshChoices();
     }
 }

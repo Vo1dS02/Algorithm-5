@@ -29,6 +29,8 @@ public final class EditorSidebar extends VBox {
         void edgeRequested(String from, String to);
 
         void status(String text);
+
+        void selectionChanged();
     }
 
     private final Graph graph;
@@ -58,13 +60,16 @@ public final class EditorSidebar extends VBox {
         Label eyebrow = Ui.label("РЕДАКТОР", "eyebrow");
         Label title = Ui.label("Граф и свойства", "card-title");
         stats.getStyleClass().add("editor-stats");
-        getChildren().addAll(eyebrow, title, stats, new Separator(), buildModeSwitcher(),
-                buildDirectedRow(), new Separator(), selectionBlock(), validation);
+        getChildren().addAll(eyebrow, title, stats, selectionBlock(), new Separator(),
+                buildModeSwitcher(), buildDirectedRow(), new Separator());
 
         view.setListener(new GraphView.Listener() {
             @Override
             public void selectionChanged() {
                 refreshSelection();
+                if (listener != null) {
+                    listener.selectionChanged();
+                }
             }
 
             @Override
@@ -190,7 +195,19 @@ public final class EditorSidebar extends VBox {
             check.getStyleClass().add("directed-check");
             check.setSelected(graph.isDirected());
             check.setOnAction(event -> {
-                graph.setDirected(check.isSelected());
+                boolean target = check.isSelected();
+                if (!graph.setDirected(target)) {
+                    check.setSelected(graph.isDirected());
+                    String message = "В графе есть встречные рёбра. Нельзя сделать его "
+                            + "неориентированным без потери ребра. Удалите одно из встречных рёбер.";
+                    validation.setText(message);
+                    if (listener != null) {
+                        listener.status("Ориентация не изменена: " + message);
+                    }
+                    Dialogs.warning(view.getScene() == null ? null : view.getScene().getWindow(),
+                            "Нельзя изменить ориентацию", message);
+                    return;
+                }
                 view.clearSelection();
                 refresh();
                 if (listener != null) {
@@ -339,9 +356,10 @@ public final class EditorSidebar extends VBox {
             reverse.getStyleClass().addAll("secondary-button", "small-button");
             reverse.setMaxWidth(Double.MAX_VALUE);
             reverse.setOnAction(event -> {
-                String oldFrom = edge.getFrom();
-                edge.setFrom(edge.getTo());
-                edge.setTo(oldFrom);
+                if (!graph.reverseEdge(edge)) {
+                    validation.setText("Между этими вершинами уже есть ребро. Удалите встречное ребро или измените направление вручную.");
+                    return;
+                }
                 view.selectEdge(edge);
                 refresh();
                 if (listener != null) {

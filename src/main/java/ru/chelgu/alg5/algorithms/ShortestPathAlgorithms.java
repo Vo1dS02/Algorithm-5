@@ -282,12 +282,13 @@ public final class ShortestPathAlgorithms {
         for (int i = pathEdgeList.size() - 1; i >= 0; i--) {
             Edge edge = pathEdgeList.get(i);
             String from = path.get(i);
+            String to = path.get(i + 1);
             rebuiltEdges.add(edge.key());
             rebuiltNodes.add(from);
             steps.add(StepSupport.base("Путь: добавляем " + StepSupport.edgeName(edge),
-                            "prev[" + edge.getTo() + "]=" + edge.getFrom() + ". Добавляем ребро "
+                            "prev[" + to + "]=" + from + ". Добавляем ребро "
                                     + StepSupport.edgeName(edge) + " с весом " + StepSupport.num(edge.getWeight())
-                                    + " и переходим к вершине " + edge.getFrom() + ".",
+                                    + " и переходим к вершине " + from + ".",
                             11)
                     .nodes(nodeStates(graph, source, target, null, settled, rebuiltNodes, dist))
                     .edges(edgeStates(graph, previousEdge, null, null, rebuiltEdges))

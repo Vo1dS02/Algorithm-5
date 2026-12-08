@@ -72,7 +72,9 @@ public final class MstAlgorithms {
                 .log("Сортировка: " + edgeList(sorted))
                 .build());
 
+        int lastExamined = -1;
         for (int i = 0; i < sorted.size(); i++) {
+            lastExamined = i;
             Edge edge = sorted.get(i);
             String rootFrom = dsu.find(edge.getFrom());
             String rootTo = dsu.find(edge.getTo());
@@ -168,7 +170,7 @@ public final class MstAlgorithms {
                 .edgeLabels(weights(graph))
                 .banner("Вес МСД = " + StepSupport.num(total))
                 .variables(componentVariables(dsu, treeEdges, total))
-                .table(new String[]{"№", "Ребро", "Вес", "Статус"}, mstRows(sorted, status, sorted.size() - 1))
+                .table(new String[]{"№", "Ребро", "Вес", "Статус"}, mstRows(sorted, status, lastExamined))
                 .log("Ответ: " + StepSupport.num(total))
                 .build());
         return new AlgorithmRun("Краскал", CODE, steps, summary,

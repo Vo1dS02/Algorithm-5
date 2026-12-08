@@ -4,6 +4,7 @@ import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
+import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.DialogPane;
@@ -37,7 +38,7 @@ public final class MatrixDialog {
             dialog.initOwner(owner);
         }
         DialogPane pane = dialog.getDialogPane();
-        pane.getButtonTypes().add(ButtonType.CLOSE);
+        pane.getButtonTypes().add(new ButtonType("Закрыть", ButtonBar.ButtonData.CANCEL_CLOSE));
         Dialogs.style(pane, owner);
 
         Label heading = Ui.label("Матричное представление", "dialog-heading");
@@ -88,7 +89,7 @@ public final class MatrixDialog {
             values.add(row.getId());
             for (Vertex column : graph.getVertices()) {
                 Edge edge = graph.findEdge(row.getId(), column.getId());
-                values.add(edge == null ? "0" : StepSupport.num(edge.getWeight()));
+                values.add(edge == null ? "—" : StepSupport.num(edge.getWeight()));
             }
             rows.add(values);
         }
@@ -107,7 +108,7 @@ public final class MatrixDialog {
             values.add(row.getId());
             for (Vertex column : graph.getVertices()) {
                 Edge edge = graph.findEdge(row.getId(), column.getId());
-                values.add(edge == null ? "0" : StepSupport.num(edge.getCapacity()));
+                values.add(edge == null ? "—" : StepSupport.num(edge.getCapacity()));
             }
             rows.add(values);
         }
@@ -126,7 +127,7 @@ public final class MatrixDialog {
             values.add(row.getId());
             for (Vertex column : graph.getVertices()) {
                 Edge edge = graph.findEdge(row.getId(), column.getId());
-                values.add(edge == null ? "0" : StepSupport.num(edge.getFlow()));
+                values.add(edge == null ? "—" : StepSupport.num(edge.getFlow()));
             }
             rows.add(values);
         }

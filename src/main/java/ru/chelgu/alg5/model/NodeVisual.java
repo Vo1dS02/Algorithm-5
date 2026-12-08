@@ -9,6 +9,5 @@ public enum NodeVisual {
     SOURCE,
     SINK,
     IN_TREE,
-    PATH,
-    WARNING
+    PATH
 }

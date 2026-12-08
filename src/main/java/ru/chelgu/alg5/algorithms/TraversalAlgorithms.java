@@ -124,7 +124,7 @@ public final class TraversalAlgorithms {
                 scanEdges.put(edge.key(), EdgeVisual.CONSIDERED);
                 Map<String, NodeVisual> scanNodes = new LinkedHashMap<>(nodes);
                 if (!discovered.contains(neighbour)) {
-                    StepSupport.apply(scanNodes, neighbour, NodeVisual.WARNING);
+                    StepSupport.apply(scanNodes, neighbour, NodeVisual.FRONTIER);
                 }
 
                 if (!discovered.contains(neighbour)) {
@@ -152,7 +152,8 @@ public final class TraversalAlgorithms {
                     trace.append("discover ").append(neighbour).append(" from ").append(current)
                             .append(", d=").append(distance.get(neighbour)).append('\n');
                 } else {
-                    scanEdges.put(edge.key(), EdgeVisual.REJECTED);
+                    scanEdges.put(edge.key(), treeEdges.contains(edge.key())
+                            ? EdgeVisual.TREE : EdgeVisual.REJECTED);
                     String reason = visited.contains(neighbour)
                             ? "вершина уже посещена"
                             : "вершина уже находится в очереди";
@@ -203,7 +204,8 @@ public final class TraversalAlgorithms {
         String summary = "Порядок обхода: " + StepSupport.joined(order)
                 + ". Посещено " + visited.size() + " из " + graph.vertexCount()
                 + ". Рёбер дерева обхода: " + treeEdges.size()
-                + ", суммарный вес: " + StepSupport.num(treeWeight) + ".";
+                + ". Справочно: суммарный вес рёбер дерева " + StepSupport.num(treeWeight)
+                + " (веса не влияют на порядок обхода).";
         steps.add(StepSupport.base("Обход завершён",
                         "Очередь пуста. " + summary,
                         0)
@@ -262,7 +264,7 @@ public final class TraversalAlgorithms {
                 scanEdges.put(edge.key(), EdgeVisual.CONSIDERED);
                 Map<String, NodeVisual> scanNodes = stackNodes(graph, stack, visited);
                 if (!visited.contains(neighbour)) {
-                    StepSupport.apply(scanNodes, neighbour, NodeVisual.WARNING);
+                    StepSupport.apply(scanNodes, neighbour, NodeVisual.FRONTIER);
                 }
 
                 if (!visited.contains(neighbour)) {
@@ -289,7 +291,8 @@ public final class TraversalAlgorithms {
                     maxDepth[0] = Math.max(maxDepth[0], stack.size());
                     trace.append("DFS(").append(neighbour).append(") enter\n");
                 } else {
-                    scanEdges.put(edge.key(), EdgeVisual.REJECTED);
+                    scanEdges.put(edge.key(), treeEdges.contains(edge.key())
+                            ? EdgeVisual.TREE : EdgeVisual.REJECTED);
                     steps.add(StepSupport.base("Ребро " + StepSupport.edgeName(edge) + ": возврат",
                                     "Вес ребра " + StepSupport.num(edge.getWeight()) + ". Вершина " + neighbour
                                             + " уже посещена. Рекурсивный вызов не выполняется, переходим к следующему ребру.",
@@ -356,7 +359,8 @@ public final class TraversalAlgorithms {
         String summary = "Порядок обхода: " + StepSupport.joined(order)
                 + ". Посещено " + visited.size() + " из " + graph.vertexCount()
                 + ". Рёбер дерева обхода: " + treeEdges.size()
-                + ", суммарный вес: " + StepSupport.num(treeWeight) + ".";
+                + ". Справочно: суммарный вес рёбер дерева " + StepSupport.num(treeWeight)
+                + " (веса не влияют на порядок обхода).";
         steps.add(StepSupport.base("Обход завершён",
                         "Стек вызовов пуст. " + summary,
                         6)

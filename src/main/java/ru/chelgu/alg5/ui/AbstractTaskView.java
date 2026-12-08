@@ -1,11 +1,14 @@
 package ru.chelgu.alg5.ui;
 
+import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -22,6 +25,8 @@ import ru.chelgu.alg5.model.Step;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.function.Supplier;
 
 /** Общий каркас задания: редактор, холст, панель шагов и файловые операции. */
@@ -34,6 +39,7 @@ public abstract class AbstractTaskView extends BorderPane {
     protected final VBox algorithmBody = new VBox(9);
     protected final VBox fileExtras = new VBox(7);
     protected final Label canvasStatus = new Label("Готово.");
+    private final Label statusDot = Ui.label("●", "status-dot");
     private final Label graphName = Ui.label("", "canvas-graph-name");
     private final Label metaChips = Ui.label("", "canvas-meta");
     private final Label fileLabel = Ui.label("Новый граф", "file-name");
@@ -42,6 +48,11 @@ public abstract class AbstractTaskView extends BorderPane {
     private final Boolean forcedDirected;
     private final double defaultCapacity;
     private final String startDirectory;
+    private final Deque<Graph> undoStack = new ArrayDeque<>();
+    private Graph lastGraphSnapshot;
+    private Button undoButton;
+    private ScrollPane leftScroll;
+    private VBox leftColumn;
 
     protected AlgorithmRun run;
     protected int currentStep = -1;
@@ -89,6 +100,11 @@ public abstract class AbstractTaskView extends BorderPane {
             public void status(String text) {
                 setStatus(text);
             }
+
+            @Override
+            public void selectionChanged() {
+                scrollToEditor();
+            }
         });
         playback.setListener(new PlaybackBar.Listener() {
             @Override
@@ -114,6 +130,8 @@ public abstract class AbstractTaskView extends BorderPane {
         canvas.setMode(GraphView.Mode.SELECT);
         refreshMeta();
         playback.setRun(0);
+        lastGraphSnapshot = graph.copy();
+        updateUndoButton();
     }
 
     private Node taskHeader(String index, String title, String subtitle) {
@@ -123,20 +141,28 @@ public abstract class AbstractTaskView extends BorderPane {
         VBox titles = new VBox(2, titleLabel, subtitleLabel);
         HBox left = new HBox(13, number, titles);
         left.setAlignment(Pos.CENTER_LEFT);
+        Button legend = new Button("Легенда");
+        legend.getStyleClass().addAll("ghost-button", "small-button");
+        legend.setTooltip(new Tooltip("Обозначения и как пользоваться"));
+        legend.setOnAction(event -> LegendDialog.show(owner(), index));
+        undoButton = new Button("↶  Отменить");
+        undoButton.getStyleClass().addAll("ghost-button", "small-button");
+        undoButton.setTooltip(new Tooltip("Отменить последнее изменение графа"));
+        undoButton.setOnAction(event -> undoGraphChange());
         Label badge = Ui.label("ПОШАГОВАЯ ВИЗУАЛИЗАЦИЯ", "header-badge");
-        HBox header = new HBox(16, left, Ui.spacer(), badge);
+        HBox header = new HBox(8, left, Ui.spacer(), legend, undoButton, badge);
         header.setAlignment(Pos.CENTER_LEFT);
         header.getStyleClass().add("task-header");
         return header;
     }
 
     private Node buildMain() {
-        VBox left = new VBox(9, algorithmCard(), editor, fileCard());
-        left.setPrefWidth(272);
-        left.setMinWidth(228);
-        left.setMaxWidth(294);
+        leftColumn = new VBox(9, algorithmCard(), fileCard(), editor);
+        leftColumn.setPrefWidth(272);
+        leftColumn.setMinWidth(228);
+        leftColumn.setMaxWidth(294);
 
-        ScrollPane leftScroll = new ScrollPane(left);
+        leftScroll = new ScrollPane(leftColumn);
         leftScroll.setFitToWidth(true);
         leftScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         leftScroll.getStyleClass().add("left-scroll");
@@ -194,21 +220,22 @@ public abstract class AbstractTaskView extends BorderPane {
         importCsv.setOnAction(event -> importCsv());
         exportCsv.setOnAction(event -> exportCsv());
 
-        Button demo = new Button("Демонстрационный граф");
+        Button demo = new Button("Демо-граф");
         demo.getStyleClass().addAll("ghost-button", "small-button");
         demo.setMaxWidth(Double.MAX_VALUE);
+        demo.setTooltip(new Tooltip("Загрузить демонстрационный граф"));
         demo.setOnAction(event -> loadDemo());
-        Button clear = new Button("Очистить холст");
+        Button clear = new Button("Очистить");
         clear.getStyleClass().addAll("danger-ghost-button", "small-button");
         clear.setMaxWidth(Double.MAX_VALUE);
+        clear.setTooltip(new Tooltip("Удалить все вершины и рёбра"));
         clear.setOnAction(event -> clearGraph());
 
         HBox row1 = new HBox(7, open, save);
         HBox row2 = new HBox(7, importCsv, exportCsv);
         HBox row3 = new HBox(7, demo, clear);
         fileLabel.setWrapText(true);
-        card.getChildren().addAll(eyebrow, title, fileLabel, row1, row2, row3, fileExtras,
-                Ui.caption("Основной формат: .graph. Для матрицы — CSV с разделителем ; или ,."));
+        card.getChildren().addAll(eyebrow, title, fileLabel, row1, row2, row3, fileExtras);
         return card;
     }
 
@@ -222,7 +249,7 @@ public abstract class AbstractTaskView extends BorderPane {
         VBox.setVgrow(canvas, Priority.ALWAYS);
         canvasStatus.getStyleClass().add("canvas-status");
         canvasStatus.setWrapText(true);
-        HBox status = new HBox(8, Ui.label("●", "status-dot"), canvasStatus);
+        HBox status = new HBox(8, statusDot, canvasStatus);
         status.setAlignment(Pos.CENTER_LEFT);
         status.getStyleClass().add("canvas-status-bar");
         card.getChildren().addAll(header, canvas, status);
@@ -235,7 +262,21 @@ public abstract class AbstractTaskView extends BorderPane {
     }
 
     protected void setStatus(String text) {
-        canvasStatus.setText(text == null ? "" : text);
+        String value = text == null ? "" : text;
+        canvasStatus.setText(value);
+        String lower = value.toLowerCase(java.util.Locale.ROOT);
+        if (value.startsWith("Ошибка") || lower.contains("не удалось") || lower.contains("некоррект")) {
+            statusDot.getStyleClass().setAll("status-dot", "status-dot-error");
+        } else if (value.startsWith("Проверьте") || value.startsWith("Нет ")
+                || lower.contains("нельзя") || lower.contains("не изменена") || lower.contains("не изменён")
+                || lower.contains("не должны") || lower.contains("не поддерживаются")
+                || lower.contains("не выбраны") || lower.contains("предел")
+                || lower.contains("недопустим") || lower.contains("неприменим")
+                || lower.contains("должны различаться") || lower.contains("граф пуст")) {
+            statusDot.getStyleClass().setAll("status-dot", "status-dot-warning");
+        } else {
+            statusDot.getStyleClass().setAll("status-dot");
+        }
     }
 
     protected Window owner() {
@@ -252,6 +293,7 @@ public abstract class AbstractTaskView extends BorderPane {
             AlgorithmRun result = supplier.get();
             if (result.getSteps().isEmpty()) {
                 Dialogs.warning(owner(), "Нет шагов", "Алгоритм не сформировал ни одного шага.");
+                setStatus("Проверьте: алгоритм не сформировал ни одного шага.");
                 return;
             }
             run = result;
@@ -263,7 +305,7 @@ public abstract class AbstractTaskView extends BorderPane {
             }
         } catch (IllegalArgumentException ex) {
             Dialogs.warning(owner(), "Проверьте данные", ex.getMessage());
-            setStatus(ex.getMessage());
+            setStatus("Проверьте: " + ex.getMessage());
         } catch (RuntimeException ex) {
             Dialogs.error(owner(), "Ошибка выполнения", ex.getMessage() == null ? ex.toString() : ex.getMessage());
             setStatus("Ошибка: " + ex.getMessage());
@@ -292,17 +334,49 @@ public abstract class AbstractTaskView extends BorderPane {
     }
 
     protected void invalidateRun(String reason) {
+        invalidateRun("Граф изменён", reason);
+    }
+
+    protected void invalidateRun(String heading, String reason) {
         if (run != null) {
             run = null;
             currentStep = -1;
             playback.setRun(0);
             canvas.clearStep();
-            stepPanel.showPlaceholder("Граф изменён", "Пошаговая визуализация сброшена. Запустите алгоритм заново.");
+            stepPanel.showPlaceholder(heading, "Пошаговая визуализация сброшена. Запустите алгоритм заново.");
         }
         setStatus(reason);
     }
 
+    /**
+     * Подписывает выпадающий список на сброс устаревшей визуализации.
+     */
+    protected void watchParameter(ComboBox<String> combo) {
+        combo.valueProperty().addListener((obs, oldValue, newValue) -> {
+            if (oldValue != null && !oldValue.equals(newValue)) {
+                parametersChanged();
+            }
+        });
+    }
+
+    /**
+     * Вызывается при изменении параметров запуска (метод, стартовая вершина,
+     * исток/сток, начало/конец пути), чтобы не показывать устаревший результат.
+     */
+    protected void parametersChanged() {
+        if (run != null) {
+            invalidateRun("Параметры изменены",
+                    "Параметры запуска изменены. Запустите алгоритм заново.");
+        }
+    }
+
     protected void internalGraphChanged() {
+        if (lastGraphSnapshot != null) {
+            undoStack.push(lastGraphSnapshot);
+            while (undoStack.size() > 50) {
+                undoStack.removeLast();
+            }
+        }
         canvas.refresh();
         refreshMeta();
         if (run != null) {
@@ -311,6 +385,53 @@ public abstract class AbstractTaskView extends BorderPane {
             setStatus("Граф изменён.");
         }
         onGraphChanged();
+        lastGraphSnapshot = graph.copy();
+        updateUndoButton();
+    }
+
+    private void undoGraphChange() {
+        if (undoStack.isEmpty()) {
+            return;
+        }
+        Graph previous = undoStack.pop();
+        graph.replaceWith(previous);
+        canvas.clearSelection();
+        canvas.clearStep();
+        canvas.refresh();
+        run = null;
+        currentStep = -1;
+        playback.setRun(0);
+        stepPanel.showPlaceholder("Изменение отменено",
+                "Последнее изменение графа отменено. Запустите алгоритм заново, если нужно.");
+        lastGraphSnapshot = graph.copy();
+        refreshMeta();
+        refreshChoices();
+        updateUndoButton();
+        setStatus("Последнее изменение графа отменено.");
+    }
+
+    private void updateUndoButton() {
+        if (undoButton != null) {
+            undoButton.setDisable(undoStack.isEmpty());
+        }
+    }
+
+    private void scrollToEditor() {
+        if (leftScroll == null || leftColumn == null) {
+            return;
+        }
+        Platform.runLater(() -> {
+            leftColumn.applyCss();
+            leftColumn.layout();
+            double content = leftColumn.getBoundsInLocal().getHeight();
+            double viewport = leftScroll.getViewportBounds().getHeight();
+            double max = content - viewport;
+            if (max <= 0) {
+                return;
+            }
+            double y = editor.getBoundsInParent().getMinY();
+            leftScroll.setVvalue(Math.max(0, Math.min(1, (y - 4) / max)));
+        });
     }
 
     protected void refreshMeta() {
@@ -328,9 +449,10 @@ public abstract class AbstractTaskView extends BorderPane {
     protected abstract void refreshChoices();
 
     protected void afterGraphReplaced(String message) {
-        if (forcedDirected != null) {
-            graph.setDirected(forcedDirected);
-        }
+        boolean orientationApplied = forcedDirected == null || graph.setDirected(forcedDirected);
+        undoStack.clear();
+        lastGraphSnapshot = graph.copy();
+        updateUndoButton();
         canvas.clearSelection();
         canvas.clearStep();
         canvas.refresh();
@@ -340,6 +462,13 @@ public abstract class AbstractTaskView extends BorderPane {
         stepPanel.showPlaceholder("Загружен новый граф", "Запустите алгоритм, чтобы построить новую визуализацию.");
         refreshMeta();
         refreshChoices();
+        if (!orientationApplied) {
+            String warning = "Граф загружен, но ориентацию задания применить нельзя: "
+                    + "в графе есть встречные рёбра.";
+            setStatus(warning);
+            Dialogs.warning(owner(), "Ориентация не изменена", warning);
+            return;
+        }
         setStatus(message);
     }
 
@@ -385,6 +514,13 @@ public abstract class AbstractTaskView extends BorderPane {
         }
         try {
             Graph loaded = GraphIO.load(chosen.toPath());
+            if (forcedDirected != null && !loaded.setDirected(forcedDirected)) {
+                Dialogs.warning(owner(), "Нельзя открыть граф",
+                        "В графе есть встречные рёбра, а задание требует "
+                                + (forcedDirected ? "ориентированный" : "неориентированный")
+                                + " граф. Удалите одно из встречных рёбер в файле.");
+                return;
+            }
             graph.replaceWith(loaded);
             fileLabel.setText(chosen.getName());
             afterGraphReplaced("Загружен файл " + chosen.getName() + ".");

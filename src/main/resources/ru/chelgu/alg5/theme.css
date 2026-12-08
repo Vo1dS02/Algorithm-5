@@ -39,7 +39,7 @@
 
 .brand-edition {
     -fx-text-fill: #A5B4FC;
-    -fx-font-size: 9px;
+    -fx-font-size: 11px;
     -fx-font-weight: bold;
     -fx-background-color: rgba(99,102,241,0.17);
     -fx-background-radius: 20;
@@ -47,8 +47,8 @@
 }
 
 .brand-subtitle {
-    -fx-text-fill: #7F8EA8;
-    -fx-font-size: 10.5px;
+    -fx-text-fill: #9AA9C0;
+    -fx-font-size: 11.5px;
 }
 
 .nav-tabs {
@@ -69,19 +69,19 @@
 }
 
 .nav-tab:selected {
-    -fx-background-color: linear-gradient(to bottom right, rgba(99,102,241,0.96), rgba(79,70,229,0.96));
+    -fx-background-color: linear-gradient(to bottom right, rgba(79,70,229,0.98), rgba(67,56,202,0.98));
     -fx-effect: dropshadow(gaussian, rgba(79,70,229,0.42), 18, 0.05, 0, 5);
 }
 
 .nav-number {
     -fx-text-fill: #73D7EC;
-    -fx-font-size: 9px;
+    -fx-font-size: 11px;
     -fx-font-weight: bold;
 }
 
 .nav-title {
     -fx-text-fill: #C7D2E4;
-    -fx-font-size: 10.5px;
+    -fx-font-size: 12px;
     -fx-font-weight: bold;
 }
 
@@ -97,11 +97,6 @@
     -fx-text-fill: #E2E8F0;
     -fx-font-size: 11px;
     -fx-font-weight: bold;
-}
-
-.university-subtitle {
-    -fx-text-fill: #74839C;
-    -fx-font-size: 9.5px;
 }
 
 /* ── Заголовок задания ────────────────────────────────────────── */
@@ -131,8 +126,8 @@
 }
 
 .task-subtitle {
-    -fx-text-fill: #77859C;
-    -fx-font-size: 11.5px;
+    -fx-text-fill: #61718A;
+    -fx-font-size: 12.5px;
 }
 
 .header-badge {
@@ -140,8 +135,8 @@
     -fx-background-radius: 20;
     -fx-border-color: #DDE5F1;
     -fx-border-radius: 20;
-    -fx-text-fill: #54637C;
-    -fx-font-size: 9px;
+    -fx-text-fill: #45546B;
+    -fx-font-size: 11px;
     -fx-font-weight: bold;
     -fx-padding: 6 12;
 }
@@ -167,31 +162,31 @@
 }
 
 .eyebrow {
-    -fx-text-fill: #8492A8;
-    -fx-font-size: 9px;
+    -fx-text-fill: #53637C;
+    -fx-font-size: 11px;
     -fx-font-weight: bold;
 }
 
 .card-title {
     -fx-text-fill: #16233A;
-    -fx-font-size: 14px;
+    -fx-font-size: 15px;
     -fx-font-weight: bold;
 }
 
 .caption {
-    -fx-text-fill: #7C8AA0;
-    -fx-font-size: 10.5px;
+    -fx-text-fill: #53637C;
+    -fx-font-size: 12px;
 }
 
 .field-label {
-    -fx-text-fill: #66758C;
-    -fx-font-size: 10.5px;
+    -fx-text-fill: #4E5D74;
+    -fx-font-size: 12px;
     -fx-font-weight: bold;
 }
 
 .mini-label {
-    -fx-text-fill: #8491A6;
-    -fx-font-size: 9px;
+    -fx-text-fill: #53637C;
+    -fx-font-size: 11px;
     -fx-font-weight: bold;
 }
 
@@ -199,7 +194,7 @@
     -fx-background-color: #EEF2FF;
     -fx-background-radius: 8;
     -fx-text-fill: #4338CA;
-    -fx-font-size: 10.5px;
+    -fx-font-size: 11.5px;
     -fx-font-weight: bold;
     -fx-padding: 6 9;
 }
@@ -207,8 +202,8 @@
 .small-chip {
     -fx-background-color: #F1F5FB;
     -fx-background-radius: 8;
-    -fx-text-fill: #53637C;
-    -fx-font-size: 10px;
+    -fx-text-fill: #45546B;
+    -fx-font-size: 11px;
     -fx-font-weight: bold;
     -fx-padding: 4 9;
 }
@@ -223,7 +218,7 @@
 .button {
     -fx-cursor: hand;
     -fx-font-family: "Segoe UI";
-    -fx-font-size: 11px;
+    -fx-font-size: 12px;
     -fx-font-weight: bold;
     -fx-background-radius: 9;
     -fx-border-radius: 9;
@@ -294,7 +289,7 @@
 }
 
 .small-button {
-    -fx-font-size: 10px;
+    -fx-font-size: 11px;
     -fx-padding: 7 9;
     -fx-background-radius: 8;
     -fx-border-radius: 8;
@@ -302,16 +297,16 @@
 
 .wide-button {
     -fx-padding: 11 14;
-    -fx-font-size: 11.5px;
+    -fx-font-size: 12.5px;
 }
 
 .tool-button {
     -fx-background-color: #F7F9FD;
-    -fx-text-fill: #52627A;
+    -fx-text-fill: #45546B;
     -fx-border-color: #E5EBF5;
     -fx-border-width: 1;
     -fx-padding: 8 6;
-    -fx-font-size: 10px;
+    -fx-font-size: 11.5px;
     -fx-font-weight: bold;
     -fx-background-radius: 9;
     -fx-border-radius: 9;
@@ -326,11 +321,11 @@
 
 .segment-button {
     -fx-background-color: #F5F7FC;
-    -fx-text-fill: #64748B;
+    -fx-text-fill: #45546B;
     -fx-border-color: #E3E9F3;
     -fx-border-width: 1;
     -fx-padding: 9 8;
-    -fx-font-size: 10.5px;
+    -fx-font-size: 12px;
     -fx-font-weight: bold;
     -fx-background-radius: 9;
     -fx-border-radius: 9;
@@ -351,9 +346,9 @@
     -fx-border-radius: 8;
     -fx-border-width: 1;
     -fx-padding: 8 10;
-    -fx-font-size: 11px;
+    -fx-font-size: 12px;
     -fx-text-fill: #172033;
-    -fx-prompt-text-fill: #A5B1C4;
+    -fx-prompt-text-fill: #7C8AA0;
 }
 
 .text-field:focused {
@@ -364,7 +359,7 @@
 
 .inspector-field {
     -fx-padding: 7 9;
-    -fx-font-size: 11px;
+    -fx-font-size: 12px;
 }
 
 .combo-box,
@@ -376,7 +371,7 @@
     -fx-border-radius: 8;
     -fx-border-width: 1;
     -fx-padding: 2 4;
-    -fx-font-size: 11px;
+    -fx-font-size: 12px;
 }
 
 .combo-box:focused {
@@ -399,8 +394,8 @@
 }
 
 .directed-check {
-    -fx-text-fill: #52627A;
-    -fx-font-size: 10.5px;
+    -fx-text-fill: #45546B;
+    -fx-font-size: 12px;
 }
 
 .directed-check .box {
@@ -416,22 +411,22 @@
 }
 
 .validation-label {
-    -fx-text-fill: #E11D48;
-    -fx-font-size: 9.5px;
+    -fx-text-fill: #BE123C;
+    -fx-font-size: 11px;
     -fx-wrap-text: true;
 }
 
 /* ── Панель редактора ─────────────────────────────────────────── */
 
 .editor-stats {
-    -fx-text-fill: #6C7A91;
-    -fx-font-size: 10.5px;
+    -fx-text-fill: #52627A;
+    -fx-font-size: 12px;
     -fx-font-weight: bold;
 }
 
 .item-title {
     -fx-text-fill: #1C2740;
-    -fx-font-size: 12.5px;
+    -fx-font-size: 13.5px;
     -fx-font-weight: bold;
 }
 
@@ -444,8 +439,8 @@
 }
 
 .file-name {
-    -fx-text-fill: #52627A;
-    -fx-font-size: 10px;
+    -fx-text-fill: #45546B;
+    -fx-font-size: 11.5px;
     -fx-background-color: #F5F8FC;
     -fx-background-radius: 7;
     -fx-padding: 5 8;
@@ -478,9 +473,9 @@
 }
 
 .canvas-meta {
-    -fx-text-fill: #8593AA;
+    -fx-text-fill: #53637C;
     -fx-font-family: "Consolas", "Cascadia Mono";
-    -fx-font-size: 9px;
+    -fx-font-size: 11px;
     -fx-font-weight: bold;
 }
 
@@ -493,13 +488,21 @@
 }
 
 .canvas-status {
-    -fx-text-fill: #66758C;
-    -fx-font-size: 10px;
+    -fx-text-fill: #52627A;
+    -fx-font-size: 11.5px;
 }
 
 .status-dot {
     -fx-text-fill: #10B981;
-    -fx-font-size: 8px;
+    -fx-font-size: 11px;
+}
+
+.status-dot-warning {
+    -fx-text-fill: #D97706;
+}
+
+.status-dot-error {
+    -fx-text-fill: #E11D48;
 }
 
 /* ── Управление воспроизведением ──────────────────────────────── */
@@ -516,11 +519,11 @@
 
 .playback-button {
     -fx-padding: 6 8;
-    -fx-font-size: 10px;
+    -fx-font-size: 11.5px;
 }
 
 .playback-button.icon-button {
-    -fx-font-size: 15px;
+    -fx-font-size: 16px;
     -fx-padding: 4 10;
 }
 
@@ -540,14 +543,14 @@
 }
 
 .speed-label {
-    -fx-text-fill: #8492A8;
-    -fx-font-size: 9.5px;
+    -fx-text-fill: #53637C;
+    -fx-font-size: 11px;
     -fx-font-weight: bold;
 }
 
 .speed-value {
     -fx-text-fill: #4F46E5;
-    -fx-font-size: 10px;
+    -fx-font-size: 11px;
     -fx-font-weight: bold;
 }
 
@@ -566,14 +569,15 @@
 }
 
 .playback-counter {
-    -fx-text-fill: #64748B;
+    -fx-text-fill: #53637C;
     -fx-font-family: "Consolas", "Cascadia Mono";
-    -fx-font-size: 9.5px;
+    -fx-font-size: 11px;
     -fx-min-width: 48;
 }
 
 .step-progress {
-    -fx-pref-height: 6;
+    -fx-pref-height: 8;
+    -fx-cursor: hand;
 }
 
 .step-progress > .track {
@@ -610,14 +614,14 @@
     -fx-background-radius: 20;
     -fx-text-fill: #4338CA;
     -fx-font-family: "Consolas", "Cascadia Mono";
-    -fx-font-size: 9.5px;
+    -fx-font-size: 11px;
     -fx-font-weight: bold;
     -fx-padding: 5 9;
 }
 
 .step-title {
     -fx-text-fill: #111A2E;
-    -fx-font-size: 17px;
+    -fx-font-size: 18px;
     -fx-font-weight: bold;
 }
 
@@ -627,15 +631,15 @@
     -fx-border-color: #DDE5FF;
     -fx-border-radius: 10;
     -fx-text-fill: #3730A3;
-    -fx-font-size: 11px;
+    -fx-font-size: 12px;
     -fx-font-weight: bold;
     -fx-padding: 9 11;
     -fx-wrap-text: true;
 }
 
 .step-description {
-    -fx-text-fill: #4E5D74;
-    -fx-font-size: 11.5px;
+    -fx-text-fill: #3F4E66;
+    -fx-font-size: 13px;
     -fx-line-spacing: 2;
 }
 
@@ -654,22 +658,22 @@
 }
 
 .variable-name {
-    -fx-text-fill: #7D8BA1;
-    -fx-font-size: 9.5px;
+    -fx-text-fill: #53637C;
+    -fx-font-size: 11px;
     -fx-font-weight: bold;
 }
 
 .variable-value {
     -fx-text-fill: #26344D;
     -fx-font-family: "Consolas", "Cascadia Mono";
-    -fx-font-size: 9.5px;
+    -fx-font-size: 11px;
     -fx-font-weight: bold;
 }
 
 .code-line {
     -fx-font-family: "Consolas", "Cascadia Mono";
-    -fx-font-size: 9.5px;
-    -fx-text-fill: #56657D;
+    -fx-font-size: 11px;
+    -fx-text-fill: #45546B;
     -fx-padding: 2 5;
 }
 
@@ -691,8 +695,8 @@
 
 .table-header {
     -fx-background-color: #EEF3FB;
-    -fx-text-fill: #61718A;
-    -fx-font-size: 8.5px;
+    -fx-text-fill: #4E5D74;
+    -fx-font-size: 11px;
     -fx-font-weight: bold;
     -fx-padding: 5 6;
     -fx-border-color: transparent #E8EEF7 #E3EAF4 transparent;
@@ -700,23 +704,23 @@
 }
 
 .table-cell {
-    -fx-text-fill: #3F4E66;
+    -fx-text-fill: #334155;
     -fx-font-family: "Consolas", "Cascadia Mono";
-    -fx-font-size: 9px;
+    -fx-font-size: 11px;
     -fx-padding: 5 6;
     -fx-border-color: transparent #EFF3F9 #EDF2F8 transparent;
     -fx-border-width: 0 1 1 0;
 }
 
 .trace-label {
-    -fx-text-fill: #596980;
+    -fx-text-fill: #475569;
     -fx-font-family: "Consolas", "Cascadia Mono";
-    -fx-font-size: 8.7px;
+    -fx-font-size: 11px;
 }
 
 .footnote-label {
-    -fx-text-fill: #7D8BA1;
-    -fx-font-size: 9.5px;
+    -fx-text-fill: #53637C;
+    -fx-font-size: 11px;
     -fx-font-style: italic;
     -fx-padding: 2 2;
 }
@@ -731,7 +735,7 @@
 
 .summary-value {
     -fx-text-fill: #047857;
-    -fx-font-size: 13px;
+    -fx-font-size: 14px;
     -fx-font-weight: bold;
 }
 
@@ -809,8 +813,8 @@
 }
 
 .matrix-table .column-header .label {
-    -fx-text-fill: #52627A;
-    -fx-font-size: 10px;
+    -fx-text-fill: #45546B;
+    -fx-font-size: 11px;
     -fx-font-weight: bold;
 }
 
@@ -826,7 +830,7 @@
 .matrix-table .table-cell {
     -fx-text-fill: #334155;
     -fx-font-family: "Consolas", "Cascadia Mono";
-    -fx-font-size: 10.5px;
+    -fx-font-size: 11px;
     -fx-border-color: transparent #EFF3F9 transparent transparent;
     -fx-border-width: 0 1 0 0;
 }
@@ -878,7 +882,20 @@
 }
 
 .app-dialog-pane .tab-pane .tab .tab-label {
-    -fx-text-fill: #52627A;
-    -fx-font-size: 10px;
+    -fx-text-fill: #45546B;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+.legend-text {
+    -fx-text-fill: #334155;
+    -fx-font-size: 12.5px;
+    -fx-wrap-text: true;
+}
+
+.legend-term {
+    -fx-text-fill: #3730A3;
+    -fx-font-family: "Consolas", "Cascadia Mono";
+    -fx-font-size: 12px;
     -fx-font-weight: bold;
 }

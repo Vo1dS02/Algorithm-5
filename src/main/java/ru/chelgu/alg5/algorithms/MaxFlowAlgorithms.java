@@ -70,7 +70,7 @@ public final class MaxFlowAlgorithms {
                 .nodes(baseNodes(graph, source, sink, null, Set.of(), Set.of(), Map.of()))
                 .edges(baseEdges(graph, Set.of(), Set.of(), null))
                 .edgeLabels(flowLabels(graph))
-                .residuals(residualArcs(graph))
+                .residuals(residualArcs(graph, source))
                 .badge(source, "исток")
                 .badge(sink, "сток")
                 .variable("Итерация", "0")
@@ -100,7 +100,7 @@ public final class MaxFlowAlgorithms {
                     .nodes(baseNodes(graph, source, sink, null, Set.of(), Set.of(), Map.of(source, 0)))
                     .edges(baseEdges(graph, Set.of(), Set.of(), null))
                     .edgeLabels(flowLabels(graph))
-                    .residuals(residualArcs(graph))
+                    .residuals(residualArcs(graph, source))
                     .badge(source, "исток · d=0")
                     .badge(sink, "сток")
                     .variable("Итерация", Integer.toString(iteration))
@@ -124,7 +124,7 @@ public final class MaxFlowAlgorithms {
                         .nodes(baseNodes(graph, source, sink, current, discovered, processed, level))
                         .edges(baseEdges(graph, Set.of(), Set.of(), null))
                         .edgeLabels(flowLabels(graph))
-                        .residuals(residualArcs(graph))
+                        .residuals(residualArcs(graph, current))
                         .badge(source, "исток · d=0")
                         .badge(sink, "сток")
                         .badge(current, "текущая")
@@ -138,88 +138,68 @@ public final class MaxFlowAlgorithms {
                 List<Arc> arcs = residualFrom(graph, current);
                 for (Arc arc : arcs) {
                     double capacity = arc.residual;
+                    boolean isNew = !discovered.contains(arc.to);
                     Set<String> activeOriginal = new LinkedHashSet<>();
                     if (!arc.reverse) {
                         activeOriginal.add(arc.edge.key());
                     }
-                    steps.add(StepSupport.base("Проверка дуги " + arc.from + " → " + arc.to,
+                    if (isNew) {
+                        discovered.add(arc.to);
+                        parent.put(arc.to, arc);
+                        level.put(arc.to, level.getOrDefault(current, 0) + 1);
+                        queue.addLast(arc.to);
+                    }
+                    String outcome = isNew
+                            ? "новая вершина, d(" + arc.to + ")=" + level.get(arc.to)
+                            : "вершина уже обнаружена";
+                    Step.Builder step = StepSupport.base("Проверка дуги " + arc.from + " → " + arc.to + ": " + outcome,
                                     "Остаточная пропускная способность c_f(" + arc.from + ", " + arc.to + ")="
                                             + StepSupport.num(capacity) + ". "
                                             + (arc.reverse ? "Это обратная дуга исходного ребра "
-                                            + arc.edge.getTo() + " → " + arc.edge.getFrom() + "."
-                                            : "Это прямая дуга."),
+                                            + arc.edge.getTo() + " → " + arc.edge.getFrom() + ". "
+                                            : "Это прямая дуга. ")
+                                            + (isNew ? "Запоминаем предка " + arc.from
+                                            + " и добавляем вершину в очередь."
+                                            : "Вершина уже в очереди или обработана, повторно не добавляем."),
                                     5)
                             .nodes(baseNodes(graph, source, sink, current, discovered, processed, level))
                             .edges(baseEdges(graph, activeOriginal, Set.of(), null))
                             .edgeLabels(flowLabels(graph))
-                            .residuals(residualArcs(graph))
+                            .residuals(residualArc(arc))
                             .badge(source, "исток")
                             .badge(sink, "сток")
-                            .badge(current, "откуда")
+                            .badge(isNew ? arc.to : current, isNew ? "d=" + level.get(arc.to) : "откуда")
                             .variable("Дуга", arc.from + " → " + arc.to)
                             .variable("Остаток", StepSupport.num(capacity))
                             .variable("Тип", arc.reverse ? "обратная" : "прямая")
                             .variable("Очередь BFS", StepSupport.queue(queue))
                             .table(flowHeaders(), flowRows(graph))
-                            .log("Проверка " + arc.from + "→" + arc.to + ", c_f=" + StepSupport.num(capacity))
-                            .build());
-
-                    if (!discovered.contains(arc.to)) {
-                        discovered.add(arc.to);
-                        parent.put(arc.to, arc);
-                        level.put(arc.to, level.getOrDefault(current, 0) + 1);
-                        queue.addLast(arc.to);
-                        steps.add(StepSupport.base("BFS: вершина " + arc.to + " достижима",
-                                        "Дуга " + arc.from + " → " + arc.to + " ведёт в новую вершину. "
-                                                + "Запоминаем предка " + arc.from + ", добавляем " + arc.to
-                                                + " в очередь. d(" + arc.to + ")=" + level.get(arc.to) + ".",
-                                        5)
-                                .nodes(baseNodes(graph, source, sink, current, discovered, processed, level))
-                                .edges(baseEdges(graph, activeOriginal, Set.of(), null))
-                                .edgeLabels(flowLabels(graph))
-                                .residuals(residualArcs(graph))
-                                .badge(source, "исток")
-                                .badge(sink, "сток")
-                                .badge(arc.to, "d=" + level.get(arc.to))
-                                .variable("Добавлена", arc.to)
-                                .variable("Предок", arc.from)
-                                .variable("Очередь BFS", StepSupport.queue(queue))
-                                .table(flowHeaders(), flowRows(graph))
-                                .log("BFS: enqueue " + arc.to + " via " + arc.from)
-                                .build());
-                        if (arc.to.equals(sink)) {
-                            foundArc = arc;
-                            steps.add(StepSupport.base("BFS: сток найден",
-                                            "Сток " + sink + " достигнут. Кратчайший дополняющий путь найден, "
-                                                    + "поиск в ширину можно завершить.",
-                                            5)
-                                    .nodes(baseNodes(graph, source, sink, current, discovered, processed, level))
-                                    .edges(baseEdges(graph, activeOriginal, Set.of(), null))
-                                    .edgeLabels(flowLabels(graph))
-                                    .residuals(residualArcs(graph))
-                                    .badge(sink, "достигнут")
-                                    .variable("Сток", sink)
-                                    .variable("d(" + sink + ")", Integer.toString(level.get(sink)))
-                                    .table(flowHeaders(), flowRows(graph))
-                                    .log("BFS: sink " + sink + " found")
-                                    .build());
-                            break;
-                        }
+                            .log("Проверка " + arc.from + "→" + arc.to + ", c_f=" + StepSupport.num(capacity)
+                                    + (isNew ? ", enqueue" : ", skip"));
+                    if (isNew) {
+                        step.variable("Добавлена", arc.to).variable("Предок", arc.from);
                     } else {
-                        steps.add(StepSupport.base("BFS: вершина " + arc.to + " уже обнаружена",
-                                        "Вершина " + arc.to + " уже находится в очереди или обработана. "
-                                                + "Повторно не добавляем её. Дуга не входит в дерево BFS.",
+                        step.variable("Результат", "уже в BFS");
+                    }
+                    steps.add(step.build());
+
+                    if (isNew && arc.to.equals(sink)) {
+                        foundArc = arc;
+                        steps.add(StepSupport.base("BFS: сток найден",
+                                        "Сток " + sink + " достигнут. Кратчайший дополняющий путь найден, "
+                                                + "поиск в ширину можно завершить.",
                                         5)
                                 .nodes(baseNodes(graph, source, sink, current, discovered, processed, level))
                                 .edges(baseEdges(graph, activeOriginal, Set.of(), null))
                                 .edgeLabels(flowLabels(graph))
-                                .residuals(residualArcs(graph))
-                                .badge(arc.to, "уже в BFS")
-                                .variable("Дуга", arc.from + " → " + arc.to)
-                                .variable("Очередь BFS", StepSupport.queue(queue))
+                                .residuals(residualArc(arc))
+                                .badge(sink, "достигнут")
+                                .variable("Сток", sink)
+                                .variable("d(" + sink + ")", Integer.toString(level.get(sink)))
                                 .table(flowHeaders(), flowRows(graph))
-                                .log("BFS: skip " + arc.to)
+                                .log("BFS: sink " + sink + " found")
                                 .build());
+                        break;
                     }
                 }
                 if (foundArc != null) {
@@ -249,6 +229,10 @@ public final class MaxFlowAlgorithms {
                 if (cutText.length() == 0) {
                     cutText.append("нет дуг");
                 }
+                Map<String, EdgeVisual> cutEdges = baseEdges(graph, Set.of(), Set.of(), null);
+                for (String key : cutKeys) {
+                    cutEdges.put(key, EdgeVisual.CUT);
+                }
                 steps.add(StepSupport.base("Сток недостижим · минимальный разрез",
                                 "В остаточной сети из истока " + source + " сток " + sink
                                         + " недостижим. Достижимые вершины: " + String.join(", ", reachable)
@@ -257,7 +241,7 @@ public final class MaxFlowAlgorithms {
                                         + " равна максимальному потоку. Алгоритм завершён.",
                                 6)
                         .nodes(baseNodes(graph, source, sink, null, discovered, processed, Map.of()))
-                        .edges(baseEdges(graph, Set.of(), cutKeys, null))
+                        .edges(cutEdges)
                         .edgeLabels(flowLabels(graph))
                         .residuals(List.of())
                         .banner("Максимальный поток = " + StepSupport.num(totalFlow))
@@ -293,7 +277,7 @@ public final class MaxFlowAlgorithms {
                     .nodes(baseNodes(graph, source, sink, null, discovered, processed, Map.of(), pathNodes, Set.of()))
                     .edges(baseEdges(graph, Set.of(), pathEdges, null))
                     .edgeLabels(flowLabels(graph))
-                    .residuals(residualArcs(graph))
+                    .residuals(residualArcs(path))
                     .badge(source, "исток")
                     .badge(sink, "сток")
                     .variable("Путь", pathText)
@@ -332,7 +316,7 @@ public final class MaxFlowAlgorithms {
                         .nodes(baseNodes(graph, source, sink, null, discovered, processed, Map.of(), pathNodes, Set.of()))
                         .edges(baseEdges(graph, changed, pathEdges, arc.edge.key()))
                         .edgeLabels(flowLabels(graph))
-                        .residuals(residualArcs(graph))
+                        .residuals(residualArcs(path))
                         .badge(source, "исток")
                         .badge(sink, "сток")
                         .variable("Изменяемая дуга", StepSupport.arrow(original))
@@ -348,12 +332,13 @@ public final class MaxFlowAlgorithms {
 
             steps.add(StepSupport.base("Итерация " + iteration + " завершена",
                             "Поток увеличен на δ=" + StepSupport.num(bottleneck) + ". Суммарный поток из истока: "
-                                    + StepSupport.num(totalFlow) + ". Строим новую остаточную сеть и повторяем BFS.",
+                                    + StepSupport.num(totalFlow) + ". Показываем остаточные дуги вдоль изменённого пути; "
+                                    + "на следующем шаге BFS построит остаточную сеть заново.",
                             12)
                     .nodes(baseNodes(graph, source, sink, null, discovered, processed, Map.of(), pathNodes, Set.of()))
                     .edges(baseEdges(graph, Set.of(), Set.of(), null))
                     .edgeLabels(flowLabels(graph))
-                    .residuals(residualArcs(graph))
+                    .residuals(residualArcs(path))
                     .badge(source, "исток")
                     .badge(sink, "сток")
                     .variable("Итерация", Integer.toString(iteration))
@@ -364,9 +349,13 @@ public final class MaxFlowAlgorithms {
                     .build());
         }
 
+        int saturatedEdges = 0;
         for (Edge edge : graph.getEdges()) {
             if (edge.getFlow() > EPS) {
                 resultEdges.add(edge.key());
+                if (Math.abs(edge.getCapacity() - edge.getFlow()) <= EPS) {
+                    saturatedEdges++;
+                }
             }
         }
         Map<String, Double> resultFlows = new LinkedHashMap<>();
@@ -381,7 +370,7 @@ public final class MaxFlowAlgorithms {
         }
         String summary = "Максимальный поток из " + source + " в " + sink + " равен "
                 + StepSupport.num(totalFlow) + ". Итераций Эдмондса—Карпа: " + iteration
-                + ". Насыщенных дуг: " + resultEdges.size() + ".";
+                + ". Насыщенных дуг: " + saturatedEdges + ".";
         steps.add(StepSupport.base("Результат",
                         summary + " Итоговые потоки показаны на дугах в формате f/c.",
                         0)
@@ -479,6 +468,30 @@ public final class MaxFlowAlgorithms {
         return arcs;
     }
 
+    /** Остаточные дуги, выходящие из указанной вершины. */
+    private static List<Step.ResidualArc> residualArcs(Graph graph, String from) {
+        List<Step.ResidualArc> arcs = new ArrayList<>();
+        for (Step.ResidualArc arc : residualArcs(graph)) {
+            if (arc.from().equals(from)) {
+                arcs.add(arc);
+            }
+        }
+        return arcs;
+    }
+
+    /** Остаточные дуги только вдоль текущего дополняющего пути. */
+    private static List<Step.ResidualArc> residualArcs(List<Arc> path) {
+        List<Step.ResidualArc> arcs = new ArrayList<>();
+        for (Arc arc : path) {
+            arcs.add(new Step.ResidualArc(arc.from, arc.to, arc.residual, arc.reverse));
+        }
+        return arcs;
+    }
+
+    private static List<Step.ResidualArc> residualArc(Arc arc) {
+        return List.of(new Step.ResidualArc(arc.from, arc.to, arc.residual, arc.reverse));
+    }
+
     private static Map<String, NodeVisual> baseNodes(Graph graph, String source, String sink,
                                                      String current, Set<String> discovered,
                                                      Set<String> processed, Map<String, Integer> level) {
@@ -490,11 +503,11 @@ public final class MaxFlowAlgorithms {
                                                      Set<String> processed, Map<String, Integer> level,
                                                      Set<String> pathNodes, Set<String> cutNodes) {
         Map<String, NodeVisual> nodes = StepSupport.nodes(graph);
-        for (String id : processed) {
-            StepSupport.apply(nodes, id, NodeVisual.VISITED);
-        }
         for (String id : discovered) {
             StepSupport.apply(nodes, id, NodeVisual.FRONTIER);
+        }
+        for (String id : processed) {
+            StepSupport.apply(nodes, id, NodeVisual.VISITED);
         }
         for (String id : pathNodes) {
             StepSupport.apply(nodes, id, NodeVisual.PATH);

@@ -7,6 +7,7 @@ public enum EdgeVisual {
     ACTIVE,
     ACCEPTED,
     REJECTED,
+    CUT,
     TREE,
     PATH,
     FLOW,

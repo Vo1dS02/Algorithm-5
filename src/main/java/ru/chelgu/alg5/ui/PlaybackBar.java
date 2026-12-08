@@ -26,6 +26,7 @@ public final class PlaybackBar extends VBox {
     private final Button step = new Button("Шаг  ›");
     private final Button auto = new Button("▶  Авто");
     private final Button pause = new Button("⏸  Пауза");
+    private final Button end = new Button("⇥  В конец");
     private final Slider speed = new Slider(0.5, 3.0, 1.0);
     private final Label speedValue = Ui.label("1.0×", "speed-value");
     private final ProgressBar progress = new ProgressBar(0);
@@ -46,17 +47,31 @@ public final class PlaybackBar extends VBox {
         step.getStyleClass().addAll("playback-button", "primary-button");
         auto.getStyleClass().addAll("playback-button", "auto-button");
         pause.getStyleClass().addAll("playback-button", "ghost-button");
-        reset.setTooltip(new Tooltip("Вернуть граф в исходное состояние"));
+        end.getStyleClass().addAll("playback-button", "ghost-button");
+        reset.setTooltip(new Tooltip("Сбросить только визуализацию к состоянию до первого шага"));
         back.setTooltip(new Tooltip("Предыдущий шаг"));
         step.setTooltip(new Tooltip("Следующий шаг алгоритма"));
         auto.setTooltip(new Tooltip("Автоматическое воспроизведение"));
         pause.setTooltip(new Tooltip("Пауза"));
+        end.setTooltip(new Tooltip("Перейти к последнему шагу"));
+        progress.setTooltip(new Tooltip("Нажмите на полосу, чтобы перейти к нужному шагу"));
 
         reset.setOnAction(event -> reset());
         back.setOnAction(event -> previous());
         step.setOnAction(event -> next());
         auto.setOnAction(event -> play());
         pause.setOnAction(event -> stopAuto());
+        end.setOnAction(event -> jumpTo(total - 1));
+        progress.setOnMousePressed(event -> {
+            if (total == 0) {
+                return;
+            }
+            double width = progress.getWidth();
+            if (width > 0) {
+                int target = (int) Math.floor(event.getX() / width * total);
+                jumpTo(Math.max(0, Math.min(total - 1, target)));
+            }
+        });
 
         speed.setPrefWidth(78);
         speed.setMinWidth(52);
@@ -68,7 +83,7 @@ public final class PlaybackBar extends VBox {
         speedValue.setMinWidth(38);
 
         Label speedLabel = Ui.label("Скорость", "speed-label");
-        HBox controls = new HBox(6, reset, back, step, auto, pause, Ui.spacer());
+        HBox controls = new HBox(6, reset, back, step, auto, pause, end, Ui.spacer());
         controls.setAlignment(Pos.CENTER_LEFT);
         controls.getStyleClass().add("playback-row");
 
@@ -167,6 +182,18 @@ public final class PlaybackBar extends VBox {
         update();
     }
 
+    private void jumpTo(int index) {
+        if (total == 0) {
+            return;
+        }
+        stopAuto();
+        current = Math.max(0, Math.min(index, total - 1));
+        update();
+        if (listener != null) {
+            listener.onStep(current);
+        }
+    }
+
     private void update() {
         boolean hasRun = total > 0;
         reset.setDisable(!hasRun);
@@ -174,6 +201,7 @@ public final class PlaybackBar extends VBox {
         step.setDisable(!hasRun || current >= total - 1);
         auto.setDisable(!hasRun || playing || current >= total - 1);
         pause.setDisable(!playing);
+        end.setDisable(!hasRun || current >= total - 1);
         counter.setText(Math.max(0, current + 1) + " / " + total);
         progress.setProgress(total == 0 ? 0 : (current + 1.0) / total);
     }

@@ -32,6 +32,8 @@ public final class ShortestPathView extends AbstractTaskView {
         HBox endpoints = new HBox(8, fromBox, toBox);
         HBox.setHgrow(fromBox, Priority.ALWAYS);
         HBox.setHgrow(toBox, Priority.ALWAYS);
+        watchParameter(from);
+        watchParameter(to);
 
         Button swap = new Button("⇄  Поменять местами");
         swap.getStyleClass().addAll("ghost-button", "small-button");
@@ -48,6 +50,7 @@ public final class ShortestPathView extends AbstractTaskView {
         run.setOnAction(event -> {
             if (from.getValue() == null || to.getValue() == null) {
                 Dialogs.warning(owner(), "Не выбраны вершины", "Укажите начальную и конечную вершины.");
+                setStatus("Проверьте: не выбраны начальная и конечная вершины.");
                 return;
             }
             startRun(() -> ShortestPathAlgorithms.run(graph, from.getValue(), to.getValue()));

@@ -1,5 +1,7 @@
 package ru.chelgu.alg5.ui;
 
+import javafx.geometry.BoundingBox;
+import javafx.geometry.Bounds;
 import javafx.geometry.VPos;
 import javafx.scene.Cursor;
 import javafx.scene.canvas.Canvas;
@@ -22,7 +24,9 @@ import ru.chelgu.alg5.model.NodeVisual;
 import ru.chelgu.alg5.model.Step;
 import ru.chelgu.alg5.model.Vertex;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
@@ -57,6 +61,8 @@ public final class GraphView extends Pane {
     private Listener listener;
     private Step step;
     private Function<Edge, String> edgeLabeler = edge -> "w=" + trim(edge.getWeight());
+    private final List<Bounds> edgeLabelBounds = new ArrayList<>();
+    private final List<Bounds> badgeBounds = new ArrayList<>();
 
     private String selectedVertex;
     private String selectedEdgeKey;
@@ -214,15 +220,15 @@ public final class GraphView extends Pane {
             String id = selectedVertex;
             if (graph.removeVertex(id)) {
                 selectedVertex = null;
-                status("Вершина " + id + " удалена вместе с инцидентными рёбрами.");
                 notifyGraphChanged();
+                status("Вершина " + id + " удалена вместе с инцидентными рёбрами.");
             }
         } else {
             Edge edge = getSelectedEdge();
             if (edge != null && graph.removeEdge(edge)) {
                 selectedEdgeKey = null;
-                status("Ребро " + edge.getFrom() + " — " + edge.getTo() + " удалено.");
                 notifyGraphChanged();
+                status("Ребро " + edge.getFrom() + " — " + edge.getTo() + " удалено.");
             }
         }
         notifySelection();
@@ -250,9 +256,9 @@ public final class GraphView extends Pane {
                 if (added != null) {
                     selectedVertex = added.getId();
                     selectedEdgeKey = null;
-                    status("Добавлена вершина " + added.getId() + ". Задайте её свойства справа.");
                     notifyGraphChanged();
                     notifySelection();
+                    status("Добавлена вершина " + added.getId() + ". Задайте её свойства в левой панели.");
                 }
             }
             case ADD_EDGE -> {
@@ -286,17 +292,17 @@ public final class GraphView extends Pane {
                         pendingVertex = null;
                     }
                     selectedEdgeKey = null;
-                    status("Вершина " + id + " удалена вместе с инцидентными рёбрами.");
                     notifyGraphChanged();
                     notifySelection();
+                    status("Вершина " + id + " удалена вместе с инцидентными рёбрами.");
                 } else if (edge != null) {
                     graph.removeEdge(edge);
                     if (edge.key().equals(selectedEdgeKey)) {
                         selectedEdgeKey = null;
                     }
-                    status("Ребро " + edge.getFrom() + " — " + edge.getTo() + " удалено.");
                     notifyGraphChanged();
                     notifySelection();
+                    status("Ребро " + edge.getFrom() + " — " + edge.getTo() + " удалено.");
                 } else {
                     status("Нажмите на вершину или ребро, которое нужно удалить.");
                 }
@@ -344,8 +350,8 @@ public final class GraphView extends Pane {
     private void onReleased() {
         draggingVertex = null;
         if (moved) {
-            status("Положение вершины изменено.");
             notifyGraphChanged();
+            status("Положение вершины изменено.");
         }
         moved = false;
     }
@@ -493,6 +499,8 @@ public final class GraphView extends Pane {
         double width = Math.max(1, canvas.getWidth());
         double height = Math.max(1, canvas.getHeight());
         GraphicsContext g = canvas.getGraphicsContext2D();
+        edgeLabelBounds.clear();
+        badgeBounds.clear();
         g.clearRect(0, 0, width, height);
         g.setFill(new LinearGradient(0, 0, 1, 1, true, CycleMethod.NO_CYCLE,
                 new Stop(0, Color.web("#FCFDFF")),
@@ -538,11 +546,11 @@ public final class GraphView extends Pane {
     private void drawEmpty(GraphicsContext g, double width, double height) {
         g.setTextAlign(TextAlignment.CENTER);
         g.setTextBaseline(VPos.CENTER);
-        g.setFill(Color.web("#94A3B8"));
+        g.setFill(Color.web("#475569"));
         g.setFont(Font.font("Segoe UI", FontWeight.SEMI_BOLD, 22));
         g.fillText("Граф пока пуст", width / 2, height / 2 - 16);
         g.setFont(Font.font("Segoe UI", 13));
-        g.setFill(Color.web("#A8B3C6"));
+        g.setFill(Color.web("#52627A"));
         g.fillText("Выберите «+ Вершина» и нажмите на холст", width / 2, height / 2 + 18);
     }
 
@@ -649,7 +657,7 @@ public final class GraphView extends Pane {
 
         String label = vertex.getId();
         g.setFill(nodeText(visual));
-        double fontSize = r < 20 ? 10 : (label.length() > 2 ? 13 : 15);
+        double fontSize = r < 20 ? 11 : (label.length() > 2 ? 13 : 15);
         g.setFont(Font.font("Segoe UI", FontWeight.BOLD, fontSize));
         g.setTextAlign(TextAlignment.CENTER);
         g.setTextBaseline(VPos.CENTER);
@@ -703,7 +711,7 @@ public final class GraphView extends Pane {
             double ey = by - dy / length * (viewR + 9) + ny * offset;
             double cx = (ax + bx) / 2 + nx * (offset * 1.9);
             double cy = (ay + by) / 2 + ny * (offset * 1.9);
-            g.setStroke(arc.reverse() ? Color.web("#FB923C", 0.82) : Color.web("#38BDF8", 0.88));
+            g.setStroke(arc.reverse() ? Color.web("#F97316", 0.82) : Color.web("#0D9488", 0.88));
             g.setLineWidth(1.8);
             g.setLineDashes(5, 5);
             g.beginPath();
@@ -716,11 +724,11 @@ public final class GraphView extends Pane {
             double tangent = Math.hypot(tx, ty);
             if (tangent > 0.1) {
                 drawArrow(g, ex, ey, tx / tangent, ty / tangent,
-                        arc.reverse() ? Color.web("#FB923C") : Color.web("#38BDF8"),
+                        arc.reverse() ? Color.web("#F97316") : Color.web("#0D9488"),
                         7.5);
             }
-            g.setFill(arc.reverse() ? Color.web("#C2410C") : Color.web("#0369A1"));
-            g.setFont(Font.font("Segoe UI", FontWeight.SEMI_BOLD, 10));
+            g.setFill(arc.reverse() ? Color.web("#C2410C") : Color.web("#0F766E"));
+            g.setFont(Font.font("Segoe UI", FontWeight.SEMI_BOLD, 11));
             g.setTextAlign(TextAlignment.CENTER);
             g.setTextBaseline(VPos.CENTER);
             g.fillText("δ=" + trim(arc.residual()), cx, cy - 8);
@@ -728,10 +736,17 @@ public final class GraphView extends Pane {
     }
 
     private void drawPill(GraphicsContext g, String text, double cx, double cy, Color color, boolean selected) {
-        g.setFont(Font.font("Segoe UI", FontWeight.SEMI_BOLD, 10.5));
-        double tw = measure(text, Font.font("Segoe UI", FontWeight.SEMI_BOLD, 10.5));
+        g.setFont(Font.font("Segoe UI", FontWeight.SEMI_BOLD, 11));
+        double tw = measure(text, Font.font("Segoe UI", FontWeight.SEMI_BOLD, 11));
         double w = tw + 13;
         double h = 19;
+        for (int attempt = 0; attempt < 8; attempt++) {
+            Bounds candidate = new BoundingBox(cx - w / 2, cy - h / 2, w, h);
+            if (!intersectsAny(edgeLabelBounds, candidate)) {
+                break;
+            }
+            cy -= h + 4;
+        }
         g.setFill(Color.web("#FFFFFF", 0.94));
         g.fillRoundRect(cx - w / 2, cy - h / 2, w, h, 9, 9);
         g.setStroke(selected ? Color.web("#6366F1") : color.deriveColor(0, 1, 1, 0.45));
@@ -741,20 +756,38 @@ public final class GraphView extends Pane {
         g.setTextAlign(TextAlignment.CENTER);
         g.setTextBaseline(VPos.CENTER);
         g.fillText(text, cx, cy + 0.5);
+        edgeLabelBounds.add(new BoundingBox(cx - w / 2, cy - h / 2, w, h));
     }
 
     private void drawBadge(GraphicsContext g, String text, double cx, double cy) {
-        Font font = Font.font("Segoe UI", FontWeight.SEMI_BOLD, 10);
+        Font font = Font.font("Segoe UI", FontWeight.SEMI_BOLD, 11);
         g.setFont(font);
         double tw = measure(text, font);
         double w = tw + 14;
         double h = 20;
+        for (int attempt = 0; attempt < 8; attempt++) {
+            Bounds candidate = new BoundingBox(cx - w / 2, cy - h / 2, w, h);
+            if (!intersectsAny(edgeLabelBounds, candidate) && !intersectsAny(badgeBounds, candidate)) {
+                break;
+            }
+            cy -= h + 4;
+        }
         g.setFill(Color.web("#0F172A", 0.92));
         g.fillRoundRect(cx - w / 2, cy - h / 2, w, h, 10, 10);
         g.setFill(Color.WHITE);
         g.setTextAlign(TextAlignment.CENTER);
         g.setTextBaseline(VPos.CENTER);
         g.fillText(text, cx, cy + 0.5);
+        badgeBounds.add(new BoundingBox(cx - w / 2, cy - h / 2, w, h));
+    }
+
+    private static boolean intersectsAny(List<Bounds> bounds, Bounds candidate) {
+        for (Bounds item : bounds) {
+            if (item.intersects(candidate)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static double measure(String text, Font font) {
@@ -770,10 +803,11 @@ public final class GraphView extends Pane {
             case ACTIVE -> Color.web("#F97316");
             case ACCEPTED -> Color.web("#10B981");
             case REJECTED -> Color.web("#F43F5E");
+            case CUT -> Color.web("#0F172A");
             case TREE -> Color.web("#10B981");
             case PATH -> Color.web("#8B5CF6");
             case FLOW -> Color.web("#0EA5E9");
-            case RESIDUAL -> Color.web("#F97316");
+            case RESIDUAL -> Color.web("#0D9488");
         };
     }
 
@@ -784,6 +818,7 @@ public final class GraphView extends Pane {
             case ACTIVE -> 3.8;
             case ACCEPTED -> 4.2;
             case REJECTED -> 2.8;
+            case CUT -> 5.0;
             case TREE -> 4.2;
             case PATH -> 4.4;
             case FLOW -> 3.8;
@@ -802,7 +837,6 @@ public final class GraphView extends Pane {
             case SINK -> Color.web("#FFE4E6");
             case IN_TREE -> Color.web("#D1FAE5");
             case PATH -> Color.web("#EDE9FE");
-            case WARNING -> Color.web("#FEE2E2");
         };
     }
 
@@ -816,7 +850,6 @@ public final class GraphView extends Pane {
             case SINK -> Color.web("#E11D48");
             case IN_TREE -> Color.web("#059669");
             case PATH -> Color.web("#7C3AED");
-            case WARNING -> Color.web("#EF4444");
         };
     }
 
@@ -829,7 +862,6 @@ public final class GraphView extends Pane {
             case SINK -> Color.web("#9F1239");
             case IN_TREE -> Color.web("#065F46");
             case PATH -> Color.web("#5B21B6");
-            case WARNING -> Color.web("#991B1B");
             case NORMAL -> Color.web("#172033");
         };
     }

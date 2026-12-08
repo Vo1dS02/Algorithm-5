@@ -33,18 +33,35 @@ public final class Graph {
         return directed;
     }
 
-    public void setDirected(boolean directed) {
-        this.directed = directed;
-        // В неориентированном графе не может быть двух встречных рёбер.
-        if (!directed) {
-            Map<String, Edge> unique = new LinkedHashMap<>();
-            for (Edge edge : edges) {
-                String key = unorderedKey(edge.getFrom(), edge.getTo());
-                unique.putIfAbsent(key, edge);
-            }
-            edges.clear();
-            edges.addAll(unique.values());
+    /**
+     * Проверяет, можно ли переключить ориентацию без потери рёбер.
+     * В неориентированном графе не может быть двух встречных рёбер.
+     */
+    public boolean canSetDirected(boolean directed) {
+        if (directed) {
+            return true;
         }
+        Set<String> keys = new LinkedHashSet<>();
+        for (Edge edge : edges) {
+            if (!keys.add(unorderedKey(edge.getFrom(), edge.getTo()))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Переключает ориентацию. Если при переходе к неориентированному графу
+     * встречные рёбра были бы потеряны, состояние не меняется.
+     *
+     * @return true, если ориентация изменена; false, если операция отклонена
+     */
+    public boolean setDirected(boolean directed) {
+        if (!canSetDirected(directed)) {
+            return false;
+        }
+        this.directed = directed;
+        return true;
     }
 
     public List<Vertex> getVertices() {
@@ -180,6 +197,24 @@ public final class Graph {
 
     public boolean removeEdge(Edge edge) {
         return edge != null && edges.remove(edge);
+    }
+
+    /**
+     * Меняет направление дуги, если после разворота не возникает дубликата.
+     * Для неориентированного графа операция не имеет смысла и отклоняется.
+     */
+    public boolean reverseEdge(Edge edge) {
+        if (!directed || edge == null || !edges.contains(edge)) {
+            return false;
+        }
+        String newFrom = edge.getTo();
+        String newTo = edge.getFrom();
+        if (findEdge(newFrom, newTo) != null) {
+            return false;
+        }
+        edge.setFrom(newFrom);
+        edge.setTo(newTo);
+        return true;
     }
 
     public void clear() {

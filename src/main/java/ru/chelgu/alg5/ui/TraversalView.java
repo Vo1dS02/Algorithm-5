@@ -43,6 +43,10 @@ public final class TraversalView extends AbstractTaskView {
         method.selectedToggleProperty().addListener((obs, oldToggle, selected) -> {
             if (selected == null && oldToggle != null) {
                 oldToggle.setSelected(true);
+                return;
+            }
+            if (oldToggle != null && selected != null) {
+                parametersChanged();
             }
         });
         HBox methods = new HBox(6, bfs, dfs);
@@ -50,14 +54,15 @@ public final class TraversalView extends AbstractTaskView {
         Label startLabel = Ui.label("Стартовая вершина", "field-label");
         start.getStyleClass().add("app-combo");
         start.setMaxWidth(Double.MAX_VALUE);
+        watchParameter(start);
 
         Button run = new Button("Показать обход");
         run.getStyleClass().addAll("primary-button", "wide-button");
         run.setMaxWidth(Double.MAX_VALUE);
         run.setOnAction(event -> runTraversal());
 
-        Label note = Ui.caption("Веса рёбер отображаются на графе; BFS использует очередь, DFS — стек рекурсивных вызовов. "
-                + "Стартовая вершина задаётся пользователем.");
+        Label note = Ui.caption("Веса рёбер отображаются на графе, но не влияют на порядок BFS/DFS. "
+                + "BFS использует очередь, DFS — стек рекурсивных вызовов. Стартовая вершина задаётся пользователем.");
         note.setWrapText(true);
         addAlgorithmControl(methodLabel, methods, startLabel, start, run, note);
     }
@@ -66,6 +71,7 @@ public final class TraversalView extends AbstractTaskView {
         String selected = start.getValue();
         if (selected == null) {
             Dialogs.warning(owner(), "Нет стартовой вершины", "Добавьте вершину или выберите её в списке.");
+            setStatus("Проверьте: не выбрана стартовая вершина.");
             return;
         }
         boolean breadthFirst = bfs.isSelected();
