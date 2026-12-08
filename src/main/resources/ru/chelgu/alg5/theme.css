@@ -1191,3 +1191,147 @@
 .context-menu .separator .line {
     -fx-border-color: #1B2E4A;
 }
+
+/* ── Анализ сложности ─────────────────────────────────────────── */
+
+.complexity-view {
+    -fx-background-color: transparent;
+}
+
+.complexity-card {
+    -fx-padding: 13;
+}
+
+.complexity-chart-card {
+    -fx-padding: 12 14 10 14;
+}
+
+.complexity-chart-card .caption {
+    -fx-text-fill: #8FA6C6;
+}
+
+.complexity-status {
+    -fx-text-fill: #9DB4D2;
+    -fx-font-size: 11px;
+    -fx-wrap-text: true;
+}
+
+.complexity-formula {
+    -fx-text-fill: #58C0DE;
+    -fx-font-family: "Consolas", "Cascadia Mono";
+    -fx-font-size: 23px;
+    -fx-font-weight: bold;
+}
+
+.complexity-check {
+    -fx-text-fill: #A9BEDB;
+    -fx-font-size: 11.5px;
+}
+
+.complexity-check .box {
+    -fx-background-color: #0B172A;
+    -fx-border-color: #3A5578;
+    -fx-background-radius: 5;
+    -fx-border-radius: 5;
+}
+
+.complexity-check:selected .box {
+    -fx-background-color: #3F7BC8;
+    -fx-border-color: #6FA8F0;
+}
+
+.complexity-check:selected .mark {
+    -fx-background-color: #FFFFFF;
+}
+
+.complexity-progress .indicator {
+    -fx-progress-color: #58C0DE;
+}
+
+.complexity-chart {
+    -fx-background-color: transparent;
+    -fx-padding: 4;
+}
+
+.complexity-chart .chart-plot-background {
+    -fx-background-color: #0A1729;
+    -fx-background-insets: 0;
+    -fx-border-color: #1B2E4A;
+    -fx-border-width: 1;
+}
+
+.complexity-chart .chart-vertical-grid-lines,
+.complexity-chart .chart-horizontal-grid-lines {
+    -fx-stroke: #1B2E4A;
+    -fx-stroke-dash-array: 2 4;
+}
+
+.complexity-chart .chart-alternative-row-fill,
+.complexity-chart .chart-alternative-column-fill {
+    -fx-fill: transparent;
+}
+
+.complexity-chart .axis {
+    -fx-border-color: #1B2E4A;
+    -fx-tick-label-fill: #8FA6C6;
+}
+
+.complexity-chart .axis .axis-label {
+    -fx-text-fill: #A9BEDB;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+.complexity-chart .axis .tick-label {
+    -fx-text-fill: #8FA6C6;
+    -fx-font-size: 10px;
+}
+
+.complexity-chart .axis-tick-mark,
+.complexity-chart .axis-minor-tick-mark {
+    -fx-stroke: #2A4366;
+}
+
+.complexity-chart .chart-series-line {
+    -fx-stroke: #58C0DE;
+    -fx-stroke-width: 2.4px;
+}
+
+.complexity-chart .default-color0.chart-series-line {
+    -fx-stroke: #58C0DE;
+}
+
+.complexity-chart.experiment-chart .chart-series-line {
+    -fx-stroke: #45BE8E;
+}
+
+.complexity-chart.experiment-chart .chart-line-symbol {
+    -fx-background-color: #45BE8E, #0A1729;
+}
+
+.complexity-chart .chart-line-symbol {
+    -fx-background-color: #58C0DE, #0A1729;
+    -fx-background-insets: 0, 2;
+    -fx-background-radius: 5px;
+    -fx-padding: 3px;
+}
+
+.complexity-chart .chart-legend {
+    -fx-background-color: transparent;
+}
+
+.complexity-chart .chart-legend-item {
+    -fx-text-fill: #C3D3E8;
+}
+
+.complexity-chart .chart-legend-item-symbol {
+    -fx-background-radius: 4px;
+}
+
+.complexity-chart .chart-title {
+    -fx-text-fill: #E8F0FB;
+}
+
+.complexity-chart .chart-line-symbol.default-color0 {
+    -fx-background-color: #58C0DE, #0A1729;
+}
