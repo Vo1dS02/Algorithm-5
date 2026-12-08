@@ -8,7 +8,6 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import ru.chelgu.alg5.algorithms.ShortestPathAlgorithms;
 import ru.chelgu.alg5.io.DemoData;
-import ru.chelgu.alg5.model.Graph;
 
 /** Задание 4: кратчайший путь между выбранными вершинами. */
 public final class ShortestPathView extends AbstractTaskView {
@@ -69,8 +68,8 @@ public final class ShortestPathView extends AbstractTaskView {
     }
 
     @Override
-    protected Graph demoGraph() {
-        return DemoData.shortestPath();
+    protected java.util.List<DemoData.Preset> presets() {
+        return DemoData.pathPresets();
     }
 
     @Override

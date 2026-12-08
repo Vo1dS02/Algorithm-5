@@ -136,6 +136,76 @@ class GraphAlgorithmsTest {
     }
 
     @Test
+    void presetGraphsAreValidAndRunnable() {
+        assertTrue(DemoData.traversalPresets().size() >= 3);
+        assertTrue(DemoData.flowPresets().size() >= 3);
+        assertTrue(DemoData.mstPresets().size() >= 3);
+        assertTrue(DemoData.pathPresets().size() >= 3);
+
+        for (DemoData.Preset preset : DemoData.traversalPresets()) {
+            Graph graph = preset.create();
+            graph.validate();
+            assertFalse(graph.isEmpty(), preset.title());
+            assertFalse(graph.isDirected(), preset.title());
+            assertFalse(preset.caption().isBlank(), preset.title());
+            String start = graph.getVertices().get(0).getId();
+            AlgorithmRun bfs = TraversalAlgorithms.run(graph, start, true);
+            AlgorithmRun dfs = TraversalAlgorithms.run(graph, start, false);
+            assertTrue(bfs.getSummary().contains("Посещено " + graph.vertexCount()
+                    + " из " + graph.vertexCount()), preset.title());
+            assertTrue(dfs.getSummary().contains("Посещено " + graph.vertexCount()
+                    + " из " + graph.vertexCount()), preset.title());
+        }
+
+        for (DemoData.Preset preset : DemoData.flowPresets()) {
+            Graph graph = preset.create();
+            graph.validate();
+            assertTrue(graph.isDirected(), preset.title());
+            assertTrue(graph.hasVertex("S"), preset.title());
+            assertTrue(graph.hasVertex("T"), preset.title());
+            assertTrue(graph.incoming("S").isEmpty(), preset.title());
+            assertTrue(graph.outgoing("T").isEmpty(), preset.title());
+            for (Edge edge : graph.getEdges()) {
+                assertTrue(edge.getCapacity() > 0, preset.title() + ": " + edge);
+            }
+            AlgorithmRun flow = MaxFlowAlgorithms.run(graph, "S", "T");
+            assertTrue(flow.getResultValue() > 0, preset.title());
+        }
+
+        for (DemoData.Preset preset : DemoData.mstPresets()) {
+            Graph graph = preset.create();
+            graph.validate();
+            assertFalse(graph.isDirected(), preset.title());
+            assertFalse(graph.isEmpty(), preset.title());
+            AlgorithmRun mst = MstAlgorithms.run(graph);
+            assertEquals(graph.vertexCount() - 1, mst.getResultEdgeKeys().size(), preset.title());
+            assertTrue(mst.getResultValue() > 0, preset.title());
+        }
+
+        for (DemoData.Preset preset : DemoData.pathPresets()) {
+            Graph graph = preset.create();
+            graph.validate();
+            assertFalse(graph.isEmpty(), preset.title());
+            for (Edge edge : graph.getEdges()) {
+                assertTrue(edge.getWeight() >= 0, preset.title() + ": " + edge);
+            }
+            String from = graph.getVertices().get(0).getId();
+            String to = graph.getVertices().get(graph.vertexCount() - 1).getId();
+            AlgorithmRun path = ShortestPathAlgorithms.run(graph, from, to);
+            assertTrue(path.getResultValue() > 0, preset.title());
+        }
+
+        assertEquals(19.0, MaxFlowAlgorithms.run(
+                DemoData.flowPresets().get(0).create(), "S", "T").getResultValue(), 1.0e-9);
+        assertEquals(20.0, MaxFlowAlgorithms.run(
+                DemoData.flowPresets().get(1).create(), "S", "T").getResultValue(), 1.0e-9);
+        assertEquals(16.0, MstAlgorithms.run(
+                DemoData.mstPresets().get(0).create()).getResultValue(), 1.0e-9);
+        assertEquals(14.0, ShortestPathAlgorithms.run(
+                DemoData.pathPresets().get(0).create(), "A", "G").getResultValue(), 1.0e-9);
+    }
+
+    @Test
     void invalidInputIsRejected() {
         assertThrows(IllegalArgumentException.class,
                 () -> MaxFlowAlgorithms.run(DemoData.transport(), "S", "S"));

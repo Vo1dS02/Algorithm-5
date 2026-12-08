@@ -503,9 +503,9 @@ public final class GraphView extends Pane {
         badgeBounds.clear();
         g.clearRect(0, 0, width, height);
         g.setFill(new LinearGradient(0, 0, 1, 1, true, CycleMethod.NO_CYCLE,
-                new Stop(0, Color.web("#FCFDFF")),
-                new Stop(0.55, Color.web("#F7F9FE")),
-                new Stop(1, Color.web("#EFF4FB"))));
+                new Stop(0, GraphPalette.CANVAS_0),
+                new Stop(0.55, GraphPalette.CANVAS_1),
+                new Stop(1, GraphPalette.CANVAS_2)));
         g.fillRect(0, 0, width, height);
         drawGrid(g, width, height);
         updateTransform(width, height);
@@ -532,13 +532,13 @@ public final class GraphView extends Pane {
     }
 
     private void drawGrid(GraphicsContext g, double width, double height) {
-        g.setFill(Color.web("#DCE4F1"));
+        g.setFill(GraphPalette.GRID);
         for (double x = 18; x < width; x += 24) {
             for (double y = 18; y < height; y += 24) {
                 g.fillOval(x - 1, y - 1, 2, 2);
             }
         }
-        g.setFill(Color.web("#EEF2FA"));
+        g.setFill(GraphPalette.GLOW.deriveColor(0, 1, 1, 0.55));
         g.fillOval(width - 190, -100, 260, 260);
         g.fillOval(-90, height - 150, 210, 210);
     }
@@ -546,11 +546,11 @@ public final class GraphView extends Pane {
     private void drawEmpty(GraphicsContext g, double width, double height) {
         g.setTextAlign(TextAlignment.CENTER);
         g.setTextBaseline(VPos.CENTER);
-        g.setFill(Color.web("#475569"));
+        g.setFill(GraphPalette.EMPTY_TITLE);
         g.setFont(Font.font("Segoe UI", FontWeight.SEMI_BOLD, 22));
         g.fillText("Граф пока пуст", width / 2, height / 2 - 16);
         g.setFont(Font.font("Segoe UI", 13));
-        g.setFill(Color.web("#52627A"));
+        g.setFill(GraphPalette.EMPTY_HINT);
         g.fillText("Выберите «+ Вершина» и нажмите на холст", width / 2, height / 2 + 18);
     }
 
@@ -582,7 +582,7 @@ public final class GraphView extends Pane {
         Color color = edgeColor(visual);
         g.setLineCap(javafx.scene.shape.StrokeLineCap.ROUND);
         if (selected || hover) {
-            g.setStroke(selected ? Color.web("#6366F1", 0.24) : Color.web("#0F172A", 0.08));
+            g.setStroke(selected ? GraphPalette.SELECTION_HALO : GraphPalette.HOVER_RING);
             g.setLineWidth(selected ? 11 : 8);
             g.setLineDashes();
             g.strokeLine(sx, sy, ex, ey);
@@ -635,17 +635,17 @@ public final class GraphView extends Pane {
         double y = screenY(vertex);
         double r = viewR;
 
-        g.setFill(Color.web("#0F172A", 0.10));
+        g.setFill(GraphPalette.NODE_SHADOW);
         g.fillOval(x - r + 2, y - r + 6, r * 2, r * 2);
         if (selected || pending) {
-            g.setStroke(Color.web("#6366F1", pending ? 0.42 : 0.28));
+            g.setStroke(GraphPalette.SELECTION_HALO);
             g.setLineWidth(8);
             g.strokeOval(x - r - 6, y - r - 6, r * 2 + 12, r * 2 + 12);
-            g.setStroke(Color.web("#6366F1"));
+            g.setStroke(GraphPalette.SELECTION_RING);
             g.setLineWidth(2.5);
             g.strokeOval(x - r - 6, y - r - 6, r * 2 + 12, r * 2 + 12);
         } else if (hover) {
-            g.setStroke(Color.web("#0F172A", 0.13));
+            g.setStroke(GraphPalette.HOVER_RING);
             g.setLineWidth(6);
             g.strokeOval(x - r - 4, y - r - 4, r * 2 + 8, r * 2 + 8);
         }
@@ -676,7 +676,7 @@ public final class GraphView extends Pane {
         if (vertex == null) {
             return;
         }
-        g.setStroke(Color.web("#6366F1", 0.45));
+        g.setStroke(GraphPalette.SELECTION_RING.deriveColor(0, 1, 1, 0.65));
         g.setLineWidth(2);
         g.setLineDashes(5, 5);
         g.strokeOval(screenX(vertex) - viewR - 12, screenY(vertex) - viewR - 12,
@@ -711,7 +711,9 @@ public final class GraphView extends Pane {
             double ey = by - dy / length * (viewR + 9) + ny * offset;
             double cx = (ax + bx) / 2 + nx * (offset * 1.9);
             double cy = (ay + by) / 2 + ny * (offset * 1.9);
-            g.setStroke(arc.reverse() ? Color.web("#F97316", 0.82) : Color.web("#0D9488", 0.88));
+            g.setStroke(arc.reverse()
+                    ? GraphPalette.EDGE_REVERSE_RESIDUAL.deriveColor(0, 1, 1, 0.88)
+                    : GraphPalette.EDGE_RESIDUAL.deriveColor(0, 1, 1, 0.92));
             g.setLineWidth(1.8);
             g.setLineDashes(5, 5);
             g.beginPath();
@@ -724,10 +726,10 @@ public final class GraphView extends Pane {
             double tangent = Math.hypot(tx, ty);
             if (tangent > 0.1) {
                 drawArrow(g, ex, ey, tx / tangent, ty / tangent,
-                        arc.reverse() ? Color.web("#F97316") : Color.web("#0D9488"),
+                        arc.reverse() ? GraphPalette.EDGE_REVERSE_RESIDUAL : GraphPalette.EDGE_RESIDUAL,
                         7.5);
             }
-            g.setFill(arc.reverse() ? Color.web("#C2410C") : Color.web("#0F766E"));
+            g.setFill(arc.reverse() ? GraphPalette.REVERSE_RESIDUAL_LABEL : GraphPalette.RESIDUAL_LABEL);
             g.setFont(Font.font("Segoe UI", FontWeight.SEMI_BOLD, 11));
             g.setTextAlign(TextAlignment.CENTER);
             g.setTextBaseline(VPos.CENTER);
@@ -736,9 +738,9 @@ public final class GraphView extends Pane {
     }
 
     private void drawPill(GraphicsContext g, String text, double cx, double cy, Color color, boolean selected) {
-        g.setFont(Font.font("Segoe UI", FontWeight.SEMI_BOLD, 11));
-        double tw = measure(text, Font.font("Segoe UI", FontWeight.SEMI_BOLD, 11));
-        double w = tw + 13;
+        g.setFont(Font.font("Segoe UI", FontWeight.SEMI_BOLD, 11.5));
+        double tw = measure(text, Font.font("Segoe UI", FontWeight.SEMI_BOLD, 11.5));
+        double w = tw + 14;
         double h = 19;
         for (int attempt = 0; attempt < 8; attempt++) {
             Bounds candidate = new BoundingBox(cx - w / 2, cy - h / 2, w, h);
@@ -747,12 +749,12 @@ public final class GraphView extends Pane {
             }
             cy -= h + 4;
         }
-        g.setFill(Color.web("#FFFFFF", 0.94));
+        g.setFill(GraphPalette.PILL_BACKGROUND);
         g.fillRoundRect(cx - w / 2, cy - h / 2, w, h, 9, 9);
-        g.setStroke(selected ? Color.web("#6366F1") : color.deriveColor(0, 1, 1, 0.45));
+        g.setStroke(selected ? GraphPalette.SELECTION_RING : color.deriveColor(0, 1, 1, 0.72));
         g.setLineWidth(1);
         g.strokeRoundRect(cx - w / 2, cy - h / 2, w, h, 9, 9);
-        g.setFill(selected ? Color.web("#4338CA") : color.deriveColor(0, 1, 0.75, 1));
+        g.setFill(selected ? GraphPalette.PILL_SELECTED_TEXT : color.interpolate(Color.WHITE, 0.58));
         g.setTextAlign(TextAlignment.CENTER);
         g.setTextBaseline(VPos.CENTER);
         g.fillText(text, cx, cy + 0.5);
@@ -772,9 +774,12 @@ public final class GraphView extends Pane {
             }
             cy -= h + 4;
         }
-        g.setFill(Color.web("#0F172A", 0.92));
+        g.setFill(GraphPalette.BADGE_BACKGROUND);
         g.fillRoundRect(cx - w / 2, cy - h / 2, w, h, 10, 10);
-        g.setFill(Color.WHITE);
+        g.setStroke(GraphPalette.BADGE_BORDER);
+        g.setLineWidth(1);
+        g.strokeRoundRect(cx - w / 2, cy - h / 2, w, h, 10, 10);
+        g.setFill(GraphPalette.BADGE_TEXT);
         g.setTextAlign(TextAlignment.CENTER);
         g.setTextBaseline(VPos.CENTER);
         g.fillText(text, cx, cy + 0.5);
@@ -797,18 +802,7 @@ public final class GraphView extends Pane {
     }
 
     private static Color edgeColor(EdgeVisual visual) {
-        return switch (visual) {
-            case NORMAL -> Color.web("#9AA8BD");
-            case CONSIDERED -> Color.web("#F59E0B");
-            case ACTIVE -> Color.web("#F97316");
-            case ACCEPTED -> Color.web("#10B981");
-            case REJECTED -> Color.web("#F43F5E");
-            case CUT -> Color.web("#0F172A");
-            case TREE -> Color.web("#10B981");
-            case PATH -> Color.web("#8B5CF6");
-            case FLOW -> Color.web("#0EA5E9");
-            case RESIDUAL -> Color.web("#0D9488");
-        };
+        return GraphPalette.edgeColor(visual);
     }
 
     private static double edgeWidth(EdgeVisual visual, boolean selected) {
@@ -828,42 +822,15 @@ public final class GraphView extends Pane {
     }
 
     private static Color nodeFill(NodeVisual visual) {
-        return switch (visual) {
-            case NORMAL -> Color.web("#FFFFFF");
-            case FRONTIER -> Color.web("#FEF3C7");
-            case CURRENT -> Color.web("#6366F1");
-            case VISITED -> Color.web("#DCFCE7");
-            case SOURCE -> Color.web("#CFFAFE");
-            case SINK -> Color.web("#FFE4E6");
-            case IN_TREE -> Color.web("#D1FAE5");
-            case PATH -> Color.web("#EDE9FE");
-        };
+        return GraphPalette.nodeFill(visual);
     }
 
     private static Color nodeStroke(NodeVisual visual) {
-        return switch (visual) {
-            case NORMAL -> Color.web("#CBD5E1");
-            case FRONTIER -> Color.web("#F59E0B");
-            case CURRENT -> Color.web("#4338CA");
-            case VISITED -> Color.web("#16A34A");
-            case SOURCE -> Color.web("#0891B2");
-            case SINK -> Color.web("#E11D48");
-            case IN_TREE -> Color.web("#059669");
-            case PATH -> Color.web("#7C3AED");
-        };
+        return GraphPalette.nodeStroke(visual);
     }
 
     private static Color nodeText(NodeVisual visual) {
-        return switch (visual) {
-            case CURRENT -> Color.WHITE;
-            case FRONTIER -> Color.web("#92400E");
-            case VISITED -> Color.web("#166534");
-            case SOURCE -> Color.web("#155E75");
-            case SINK -> Color.web("#9F1239");
-            case IN_TREE -> Color.web("#065F46");
-            case PATH -> Color.web("#5B21B6");
-            case NORMAL -> Color.web("#172033");
-        };
+        return GraphPalette.nodeText(visual);
     }
 
     private static String trim(double value) {

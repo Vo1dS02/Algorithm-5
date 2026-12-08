@@ -8,6 +8,8 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.control.Slider;
 import javafx.scene.control.Tooltip;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
@@ -22,11 +24,11 @@ public final class PlaybackBar extends VBox {
     }
 
     private final Button reset = new Button("⟲  Сброс");
-    private final Button back = new Button("‹");
+    private final Button back = new Button("‹  Назад");
     private final Button step = new Button("Шаг  ›");
     private final Button auto = new Button("▶  Авто");
     private final Button pause = new Button("⏸  Пауза");
-    private final Button end = new Button("⇥  В конец");
+    private final Button end = new Button("В конец  ⇥");
     private final Slider speed = new Slider(0.5, 3.0, 1.0);
     private final Label speedValue = Ui.label("1.0×", "speed-value");
     private final ProgressBar progress = new ProgressBar(0);
@@ -42,12 +44,12 @@ public final class PlaybackBar extends VBox {
         getStyleClass().add("playback-bar");
         setSpacing(8);
 
-        reset.getStyleClass().addAll("playback-button", "ghost-button");
-        back.getStyleClass().addAll("playback-button", "icon-button");
-        step.getStyleClass().addAll("playback-button", "primary-button");
-        auto.getStyleClass().addAll("playback-button", "auto-button");
-        pause.getStyleClass().addAll("playback-button", "ghost-button");
-        end.getStyleClass().addAll("playback-button", "ghost-button");
+        reset.getStyleClass().addAll("transport-button");
+        back.getStyleClass().addAll("transport-button");
+        step.getStyleClass().addAll("transport-button", "step-button");
+        auto.getStyleClass().addAll("transport-button", "auto-button");
+        pause.getStyleClass().addAll("transport-button", "pause-button");
+        end.getStyleClass().addAll("transport-button");
         reset.setTooltip(new Tooltip("Сбросить только визуализацию к состоянию до первого шага"));
         back.setTooltip(new Tooltip("Предыдущий шаг"));
         step.setTooltip(new Tooltip("Следующий шаг алгоритма"));
@@ -83,9 +85,23 @@ public final class PlaybackBar extends VBox {
         speedValue.setMinWidth(38);
 
         Label speedLabel = Ui.label("Скорость", "speed-label");
-        HBox controls = new HBox(6, reset, back, step, auto, pause, end, Ui.spacer());
-        controls.setAlignment(Pos.CENTER_LEFT);
+        GridPane controls = new GridPane();
+        controls.setHgap(6);
+        controls.setAlignment(Pos.CENTER);
         controls.getStyleClass().add("playback-row");
+        Button[] transportButtons = {reset, back, step, auto, pause, end};
+        for (int i = 0; i < transportButtons.length; i++) {
+            ColumnConstraints column = new ColumnConstraints();
+            column.setPercentWidth(100.0 / transportButtons.length);
+            column.setHgrow(Priority.ALWAYS);
+            column.setFillWidth(true);
+            controls.getColumnConstraints().add(column);
+            Button button = transportButtons[i];
+            button.setMaxWidth(Double.MAX_VALUE);
+            button.setMinHeight(36);
+            GridPane.setHgrow(button, Priority.ALWAYS);
+            controls.add(button, i, 0);
+        }
 
         progress.setMaxWidth(Double.MAX_VALUE);
         progress.getStyleClass().add("step-progress");

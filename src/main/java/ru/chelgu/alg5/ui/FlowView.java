@@ -7,7 +7,6 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import ru.chelgu.alg5.algorithms.MaxFlowAlgorithms;
 import ru.chelgu.alg5.io.DemoData;
-import ru.chelgu.alg5.model.Graph;
 
 /** Задание 2: транспортная сеть и максимальный поток. */
 public final class FlowView extends AbstractTaskView {
@@ -67,8 +66,8 @@ public final class FlowView extends AbstractTaskView {
     }
 
     @Override
-    protected Graph demoGraph() {
-        return DemoData.transport();
+    protected java.util.List<DemoData.Preset> presets() {
+        return DemoData.flowPresets();
     }
 
     @Override

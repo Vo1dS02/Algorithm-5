@@ -60,8 +60,8 @@ public final class EditorSidebar extends VBox {
         Label eyebrow = Ui.label("РЕДАКТОР", "eyebrow");
         Label title = Ui.label("Граф и свойства", "card-title");
         stats.getStyleClass().add("editor-stats");
-        getChildren().addAll(eyebrow, title, stats, selectionBlock(), new Separator(),
-                buildModeSwitcher(), buildDirectedRow(), new Separator());
+        getChildren().addAll(eyebrow, title, stats, buildModeSwitcher(), buildDirectedRow(),
+                new Separator(), selectionBlock(), new Separator());
 
         view.setListener(new GraphView.Listener() {
             @Override
