@@ -22,12 +22,16 @@ public final class MstView extends AbstractTaskView {
     public MstView() {
         super("03", "Остовное дерево", "Минимальное остовное дерево · алгоритм Краскала",
                 DemoData.spanningTree(), true, false, false, false, 1);
+        configureSaveTree();
         buildControls();
+        refreshChoices();
+    }
+
+    private void configureSaveTree() {
         saveTree.getStyleClass().addAll("ghost-button", "small-button");
         saveTree.setMaxWidth(Double.MAX_VALUE);
+        saveTree.setTooltip(new javafx.scene.control.Tooltip("Сохранить только рёбра минимального остовного дерева"));
         saveTree.setOnAction(event -> saveTreeToFile());
-        fileExtras.getChildren().add(saveTree);
-        refreshChoices();
     }
 
     private void buildControls() {
@@ -39,9 +43,9 @@ public final class MstView extends AbstractTaskView {
         run.getStyleClass().addAll("primary-button", "wide-button");
         run.setMaxWidth(Double.MAX_VALUE);
         run.setOnAction(event -> startRun(() -> MstAlgorithms.run(graph)));
-        addAlgorithmControl(method, note, run,
-                Ui.caption("После построения дерево можно сохранить отдельным файлом .graph. "
-                        + "Весь исходный граф сохраняется кнопкой «Сохранить» в блоке «Файлы»."));
+        addAlgorithmControl(method, note, run, saveTree,
+                Ui.caption("МСД (MST) — минимальное остовное дерево. После построения его можно сохранить "
+                        + "отдельным файлом .graph; весь граф сохраняется кнопкой «Сохранить» в панели команд."));
     }
 
     private void saveTreeToFile() {
@@ -86,8 +90,8 @@ public final class MstView extends AbstractTaskView {
     }
 
     @Override
-    protected Graph demoGraph() {
-        return DemoData.spanningTree();
+    protected java.util.List<DemoData.Preset> presets() {
+        return DemoData.mstPresets();
     }
 
     @Override

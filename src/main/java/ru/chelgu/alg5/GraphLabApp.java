@@ -12,7 +12,10 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyCodeCombination;
 import javafx.scene.input.KeyCombination;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Screen;
@@ -29,6 +32,7 @@ public final class GraphLabApp extends Application {
     private final StackPane content = new StackPane();
     private final ToggleGroup navigation = new ToggleGroup();
     private AbstractTaskView[] views;
+    private int currentIndex;
 
     @Override
     public void start(Stage stage) {
@@ -67,7 +71,7 @@ public final class GraphLabApp extends Application {
         stage.show();
     }
 
-    private HBox header() {
+    private BorderPane header() {
         Label mark = Ui.label("◇", "brand-mark");
         Label name = Ui.label("GraphLab", "brand-name");
         Label edition = Ui.label("5 · ПРАКТИКУМ", "brand-edition");
@@ -81,14 +85,30 @@ public final class GraphLabApp extends Application {
         ToggleButton tab2 = tab("02", "Макс. поток", 1);
         ToggleButton tab3 = tab("03", "Остовное дерево", 2);
         ToggleButton tab4 = tab("04", "Кратчайший путь", 3);
-        HBox tabs = new HBox(5, tab1, tab2, tab3, tab4);
-        tabs.setAlignment(Pos.CENTER_LEFT);
+        GridPane tabs = new GridPane();
+        tabs.setHgap(5);
+        tabs.setAlignment(Pos.CENTER);
         tabs.getStyleClass().add("nav-tabs");
+        ToggleButton[] tabButtons = {tab1, tab2, tab3, tab4};
+        for (int i = 0; i < tabButtons.length; i++) {
+            ColumnConstraints column = new ColumnConstraints();
+            column.setPercentWidth(100.0 / tabButtons.length);
+            column.setHgrow(Priority.ALWAYS);
+            column.setFillWidth(true);
+            tabs.getColumnConstraints().add(column);
+            tabs.add(tabButtons[i], i, 0);
+        }
+        tabs.setMinWidth(420);
+        tabs.setPrefWidth(680);
+        tabs.setMaxWidth(Double.MAX_VALUE);
 
         Label university = Ui.label("ЧелГУ · ИИТ", "university-name");
 
-        HBox header = new HBox(20, brand, tabs, Ui.spacer(), university);
-        header.setAlignment(Pos.CENTER_LEFT);
+        BorderPane header = new BorderPane();
+        header.setLeft(brand);
+        header.setCenter(tabs);
+        header.setRight(university);
+        BorderPane.setMargin(tabs, new Insets(0, 20, 0, 20));
         header.setPadding(new Insets(0, 22, 0, 18));
         header.getStyleClass().add("app-header");
         header.setPrefHeight(70);
@@ -102,10 +122,13 @@ public final class GraphLabApp extends Application {
         Label numberLabel = Ui.label(number, "nav-number");
         Label titleLabel = Ui.label(title, "nav-title");
         HBox graphic = new HBox(7, numberLabel, titleLabel);
-        graphic.setAlignment(Pos.CENTER_LEFT);
+        graphic.setAlignment(Pos.CENTER);
         button.setGraphic(graphic);
         button.setToggleGroup(navigation);
         button.getStyleClass().add("nav-tab");
+        button.setAlignment(Pos.CENTER);
+        button.setMaxWidth(Double.MAX_VALUE);
+        GridPane.setHgrow(button, Priority.ALWAYS);
         button.setOnAction(event -> {
             if (!button.isSelected()) {
                 button.setSelected(true);
@@ -120,6 +143,7 @@ public final class GraphLabApp extends Application {
         if (index < 0 || index >= views.length) {
             return;
         }
+        currentIndex = index;
         for (int i = 0; i < views.length; i++) {
             views[i].setVisible(i == index);
             views[i].setManaged(i == index);
@@ -135,6 +159,9 @@ public final class GraphLabApp extends Application {
                     new KeyCodeCombination(KeyCode.valueOf("DIGIT" + (i + 1)), KeyCombination.ALT_DOWN),
                     () -> select(index));
         }
+        scene.getAccelerators().put(
+                new KeyCodeCombination(KeyCode.P, KeyCombination.ALT_DOWN),
+                () -> views[currentIndex].openPresets());
     }
 
     public static void main(String[] args) {

@@ -1,6 +1,5 @@
 package ru.chelgu.alg5.ui;
 
-import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -10,7 +9,6 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import ru.chelgu.alg5.algorithms.TraversalAlgorithms;
 import ru.chelgu.alg5.io.DemoData;
-import ru.chelgu.alg5.model.Graph;
 
 /** Задание 1: обход взвешенного графа в ширину и глубину. */
 public final class TraversalView extends AbstractTaskView {
@@ -79,8 +77,8 @@ public final class TraversalView extends AbstractTaskView {
     }
 
     @Override
-    protected Graph demoGraph() {
-        return DemoData.traversal();
+    protected java.util.List<DemoData.Preset> presets() {
+        return DemoData.traversalPresets();
     }
 
     @Override

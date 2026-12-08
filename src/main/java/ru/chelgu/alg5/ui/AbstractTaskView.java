@@ -16,6 +16,7 @@ import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Window;
 import ru.chelgu.alg5.algorithms.StepSupport;
+import ru.chelgu.alg5.io.DemoData;
 import ru.chelgu.alg5.io.GraphIO;
 import ru.chelgu.alg5.model.AlgorithmRun;
 import ru.chelgu.alg5.model.Edge;
@@ -27,6 +28,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.List;
 import java.util.function.Supplier;
 
 /** Общий каркас задания: редактор, холст, панель шагов и файловые операции. */
@@ -37,7 +39,6 @@ public abstract class AbstractTaskView extends BorderPane {
     protected final StepPanel stepPanel;
     protected final PlaybackBar playback;
     protected final VBox algorithmBody = new VBox(9);
-    protected final VBox fileExtras = new VBox(7);
     protected final Label canvasStatus = new Label("Готово.");
     private final Label statusDot = Ui.label("●", "status-dot");
     private final Label graphName = Ui.label("", "canvas-graph-name");
@@ -48,6 +49,7 @@ public abstract class AbstractTaskView extends BorderPane {
     private final Boolean forcedDirected;
     private final double defaultCapacity;
     private final String startDirectory;
+    private final String taskTitle;
     private final Deque<Graph> undoStack = new ArrayDeque<>();
     private Graph lastGraphSnapshot;
     private Button undoButton;
@@ -59,11 +61,13 @@ public abstract class AbstractTaskView extends BorderPane {
 
     protected AbstractTaskView(String index, String title, String subtitle, Graph graph,
                                boolean showWeight, boolean showCapacity, Boolean forcedDirected,
-                               boolean directedEditable, double defaultCapacity) {        this.graph = graph;
+                               boolean directedEditable, double defaultCapacity) {
+        this.graph = graph;
         this.showWeight = showWeight;
         this.showCapacity = showCapacity;
         this.forcedDirected = forcedDirected;
         this.defaultCapacity = defaultCapacity;
+        this.taskTitle = title;
         this.startDirectory = Path.of("samples").toAbsolutePath().toString();
         if (forcedDirected != null) {
             graph.setDirected(forcedDirected);
@@ -76,7 +80,8 @@ public abstract class AbstractTaskView extends BorderPane {
         stepPanel = new StepPanel("Запустите алгоритм, затем используйте кнопки «Шаг», «Авто» и «Сброс». Скорость меняется ползунком.");
         playback = new PlaybackBar();
 
-        setTop(taskHeader(index, title, subtitle));
+        VBox top = new VBox(8, taskHeader(index, title, subtitle), commandBar());
+        setTop(top);
         setCenter(buildMain());
         BorderPane.setMargin(getCenter(), new Insets(8, 0, 0, 0));
 
@@ -142,11 +147,11 @@ public abstract class AbstractTaskView extends BorderPane {
         HBox left = new HBox(13, number, titles);
         left.setAlignment(Pos.CENTER_LEFT);
         Button legend = new Button("Легенда");
-        legend.getStyleClass().addAll("ghost-button", "small-button");
+        legend.getStyleClass().addAll("ghost-button", "small-button", "header-action");
         legend.setTooltip(new Tooltip("Обозначения и как пользоваться"));
         legend.setOnAction(event -> LegendDialog.show(owner(), index));
         undoButton = new Button("↶  Отменить");
-        undoButton.getStyleClass().addAll("ghost-button", "small-button");
+        undoButton.getStyleClass().addAll("ghost-button", "small-button", "header-action");
         undoButton.setTooltip(new Tooltip("Отменить последнее изменение графа"));
         undoButton.setOnAction(event -> undoGraphChange());
         Label badge = Ui.label("ПОШАГОВАЯ ВИЗУАЛИЗАЦИЯ", "header-badge");
@@ -157,7 +162,7 @@ public abstract class AbstractTaskView extends BorderPane {
     }
 
     private Node buildMain() {
-        leftColumn = new VBox(9, algorithmCard(), fileCard(), editor);
+        leftColumn = new VBox(9, algorithmCard(), editor);
         leftColumn.setPrefWidth(272);
         leftColumn.setMinWidth(228);
         leftColumn.setMaxWidth(294);
@@ -194,49 +199,51 @@ public abstract class AbstractTaskView extends BorderPane {
         return card;
     }
 
-    private Node fileCard() {
-        VBox card = Ui.card("file-card");
-        Label eyebrow = Ui.label("ФАЙЛЫ", "eyebrow");
-        Label title = Ui.label("Сохранение и загрузка", "card-title");
-        Button open = new Button("Открыть");
-        Button save = new Button("Сохранить");
-        open.getStyleClass().addAll("secondary-button", "small-button");
-        save.getStyleClass().addAll("secondary-button", "small-button");
-        open.setMaxWidth(Double.MAX_VALUE);
-        save.setMaxWidth(Double.MAX_VALUE);
-        HBox.setHgrow(open, Priority.ALWAYS);
-        HBox.setHgrow(save, Priority.ALWAYS);
+    private Node commandBar() {
+        Label sourceCaption = Ui.label("ИСТОЧНИК", "eyebrow");
+        fileLabel.setMaxWidth(Double.MAX_VALUE);
+        fileLabel.setTextOverrun(javafx.scene.control.OverrunStyle.ELLIPSIS);
+        VBox sourceBox = new VBox(2, sourceCaption, fileLabel);
+        sourceBox.setMinWidth(0);
+        HBox.setHgrow(sourceBox, Priority.ALWAYS);
+
+        Button open = commandButton(new Button("Открыть"), "secondary-button");
+        open.setTooltip(new Tooltip("Открыть граф из файла .graph"));
         open.setOnAction(event -> openGraph());
+
+        Button save = commandButton(new Button("Сохранить"), "secondary-button");
+        save.setTooltip(new Tooltip("Сохранить текущий граф в файл .graph"));
         save.setOnAction(event -> saveGraph());
 
-        Button importCsv = new Button("CSV импорт");
-        Button exportCsv = new Button("CSV экспорт");
-        importCsv.getStyleClass().addAll("ghost-button", "small-button");
-        exportCsv.getStyleClass().addAll("ghost-button", "small-button");
-        importCsv.setMaxWidth(Double.MAX_VALUE);
-        exportCsv.setMaxWidth(Double.MAX_VALUE);
-        HBox.setHgrow(importCsv, Priority.ALWAYS);
-        HBox.setHgrow(exportCsv, Priority.ALWAYS);
+        Button importCsv = commandButton(new Button("CSV импорт"), "ghost-button");
+        importCsv.setTooltip(new Tooltip("Загрузить матрицу смежности из CSV"));
         importCsv.setOnAction(event -> importCsv());
+
+        Button exportCsv = commandButton(new Button("CSV экспорт"), "ghost-button");
+        exportCsv.setTooltip(new Tooltip("Сохранить матрицу весов или пропускных способностей"));
         exportCsv.setOnAction(event -> exportCsv());
 
-        Button demo = new Button("Демо-граф");
-        demo.getStyleClass().addAll("ghost-button", "small-button");
-        demo.setMaxWidth(Double.MAX_VALUE);
-        demo.setTooltip(new Tooltip("Загрузить демонстрационный граф"));
-        demo.setOnAction(event -> loadDemo());
-        Button clear = new Button("Очистить");
-        clear.getStyleClass().addAll("danger-ghost-button", "small-button");
-        clear.setMaxWidth(Double.MAX_VALUE);
+        Button presets = commandButton(new Button("Пресеты"), "preset-command-button");
+        presets.setTooltip(new Tooltip("Готовые варианты исходного графа (Alt+P)"));
+        presets.setOnAction(event -> openPresets());
+
+        Button clear = commandButton(new Button("Очистить"), "danger-ghost-button");
         clear.setTooltip(new Tooltip("Удалить все вершины и рёбра"));
         clear.setOnAction(event -> clearGraph());
 
-        HBox row1 = new HBox(7, open, save);
-        HBox row2 = new HBox(7, importCsv, exportCsv);
-        HBox row3 = new HBox(7, demo, clear);
-        fileLabel.setWrapText(true);
-        card.getChildren().addAll(eyebrow, title, fileLabel, row1, row2, row3, fileExtras);
-        return card;
+        HBox bar = new HBox(8, sourceBox, open, save, importCsv, exportCsv, presets, clear);
+        bar.setAlignment(Pos.CENTER_LEFT);
+        bar.getStyleClass().add("command-bar");
+        return bar;
+    }
+
+    private Button commandButton(Button button, String styleClass) {
+        button.getStyleClass().addAll(styleClass, "small-button", "command-button");
+        button.setMinWidth(112);
+        button.setPrefWidth(126);
+        button.setMaxWidth(126);
+        button.setMinHeight(34);
+        return button;
     }
 
     private Node canvasCard() {
@@ -444,7 +451,7 @@ public abstract class AbstractTaskView extends BorderPane {
     protected void onGraphChanged() {
     }
 
-    protected abstract Graph demoGraph();
+    protected abstract List<DemoData.Preset> presets();
 
     protected abstract void refreshChoices();
 
@@ -600,10 +607,16 @@ public abstract class AbstractTaskView extends BorderPane {
         }
     }
 
-    private void loadDemo() {
-        graph.replaceWith(demoGraph());
-        fileLabel.setText("Демонстрационные данные");
-        afterGraphReplaced("Загружен демонстрационный граф.");
+    /** Открывает галерею готовых исходных графов. */
+    public void openPresets() {
+        PresetGallery.show(owner(), taskTitle, presets(), this::applyPreset);
+    }
+
+    private void applyPreset(DemoData.Preset preset) {
+        graph.replaceWith(preset.create());
+        fileLabel.setText("Пресет: " + preset.title());
+        afterGraphReplaced("Загружен пресет «" + preset.title() + "»: "
+                + graph.vertexCount() + " вершин, " + graph.edgeCount() + " рёбер.");
     }
 
     private void clearGraph() {

@@ -41,34 +41,50 @@ public final class LegendDialog {
                 Ui.label("4. Листайте шаги кнопками «Шаг»/«‹»/«Авто» или нажмите на полосу прогресса.", "legend-text"),
                 Ui.label("5. «Сброс» сбрасывает только показ, «Отменить» возвращает последнее изменение графа.", "legend-text"),
                 section("ЦВЕТА ВЕРШИН"),
-                nodeRow("#FFFFFF", "обычная вершина"),
-                nodeRow("#6366F1", "текущая вершина (с ней сейчас работаем)"),
-                nodeRow("#FEF3C7", "вершина в очереди / ещё не обработана"),
-                nodeRow("#DCFCE7", "посещённая или закреплённая вершина"),
-                nodeRow("#CFFAFE", "исток транспортной сети"),
-                nodeRow("#FFE4E6", "сток транспортной сети"),
-                nodeRow("#D1FAE5", "вершина уже в остовном дереве"),
-                nodeRow("#EDE9FE", "вершина на найденном пути"),
+                nodeRow(GraphPalette.NODE_NORMAL_FILL_HEX, "обычная вершина"),
+                nodeRow(GraphPalette.NODE_CURRENT_FILL_HEX, "текущая вершина (с ней сейчас работаем)"),
+                nodeRow(GraphPalette.NODE_FRONTIER_FILL_HEX, "вершина в очереди / ещё не обработана"),
+                nodeRow(GraphPalette.NODE_VISITED_FILL_HEX, "посещённая или закреплённая вершина"),
+                nodeRow(GraphPalette.NODE_SOURCE_FILL_HEX, "исток транспортной сети"),
+                nodeRow(GraphPalette.NODE_SINK_FILL_HEX, "сток транспортной сети"),
+                nodeRow(GraphPalette.NODE_TREE_FILL_HEX, "вершина уже в остовном дереве"),
+                nodeRow(GraphPalette.NODE_PATH_FILL_HEX, "вершина на найденном пути"),
                 section("ЦВЕТА И СТИЛИ РЁБЕР"),
-                edgeRow("#9AA8BD", "обычное ребро", false),
-                edgeRow("#F59E0B", "рассматриваемое ребро", true),
-                edgeRow("#10B981", "принятое ребро / ребро дерева", false),
-                edgeRow("#F43F5E", "отклонённое ребро (образует цикл)", true),
-                edgeRow("#8B5CF6", "ребро найденного пути", false),
-                edgeRow("#0EA5E9", "ребро с потоком", false),
-                edgeRow("#0F172A", "ребро минимального разреза", false),
-                edgeRow("#0D9488", "остаточная дуга (пунктир)", true),
-                edgeRow("#F97316", "обратная остаточная дуга (пунктир)", true),
+                edgeRow(GraphPalette.EDGE_NORMAL_HEX, "обычное ребро", false),
+                edgeRow(GraphPalette.EDGE_CONSIDERED_HEX, "рассматриваемое ребро", true),
+                edgeRow(GraphPalette.EDGE_ACCEPTED_HEX, "принятое ребро / ребро дерева", false),
+                edgeRow(GraphPalette.EDGE_REJECTED_HEX, "отклонённое ребро (образует цикл)", true),
+                edgeRow(GraphPalette.EDGE_PATH_HEX, "ребро найденного пути", false),
+                edgeRow(GraphPalette.EDGE_FLOW_HEX, "ребро с потоком", false),
+                edgeRow(GraphPalette.EDGE_CUT_HEX, "ребро минимального разреза", false),
+                edgeRow(GraphPalette.EDGE_RESIDUAL_HEX, "остаточная дуга (пунктир)", true),
+                edgeRow(GraphPalette.EDGE_REVERSE_RESIDUAL_HEX, "обратная остаточная дуга (пунктир)", true),
                 section("ОБОЗНАЧЕНИЯ"),
+                termRow("BFS", "Breadth First Search — обход графа в ширину"),
+                termRow("DFS", "Depth First Search — обход графа в глубину"),
+                termRow("G = (X, A)", "граф: X — множество вершин, A — множество рёбер или дуг"),
+                termRow("A, B", "A — матрица смежности, B — матрица инцидентности"),
+                termRow("d+, d−", "полустепень исхода и полустепень захода вершины"),
+                termRow("w", "вес ребра; для транспортной сети c — пропускная способность дуги"),
+                termRow("l(μ)", "стоимость (длина) пути μ — сумма весов входящих в него рёбер"),
+                termRow("T = (G, C)", "транспортная сеть: G — орграф, C — пропускные способности дуг"),
+                termRow("f", "поток по дуге; f/c — поток и пропускная способность"),
+                termRow("|f|", "величина потока — суммарный поток по выходным дугам сети"),
+                termRow("насыщенная", "дуга, поток по которой равен её пропускной способности"),
+                termRow("разрез", "дуги, отделяющие исток от стока; минимальный разрез равен максимальному потоку"),
+                termRow("δ", "минимальная остаточная пропускная способность дополняющего пути"),
+                termRow("P", "дополняющий путь в остаточной сети"),
                 termRow("d", "расстояние от начальной вершины или уровень BFS"),
-                termRow("δ", "минимальная остаточная пропускная способность пути"),
-                termRow("f/c", "текущий поток f и пропускная способность c"),
-                termRow("K1, K2", "компоненты связности в алгоритме Краскала"),
-                termRow("∅", "пустое множество или пустая очередь"),
-                termRow("S, T", "исток и сток транспортной сети"),
                 termRow("prev", "предыдущая вершина на кратчайшем пути"),
                 termRow("dist", "текущее расстояние в алгоритме Дейкстры"),
-                termRow("S", "множество окончательно обработанных вершин Дейкстры"),
+                termRow("S, T", "исток и сток транспортной сети"),
+                termRow("K1, K2", "компоненты связности в алгоритме Краскала"),
+                termRow("Make-Set", "создать одноэлементное множество вершины (DSU)"),
+                termRow("Find-Set", "найти корень компоненты вершины (DSU)"),
+                termRow("Union", "объединить две компоненты связности (DSU)"),
+                termRow("МСД / MST", "минимальное остовное дерево (minimum spanning tree)"),
+                termRow("w(T)", "суммарный вес рёбер остовного дерева T"),
+                termRow("∅", "пустое множество или пустая очередь"),
                 section("ПОДСКАЗКА ДЛЯ ЭТОГО ЗАДАНИЯ"),
                 Ui.label(taskHint(taskIndex), "legend-text")
         );
@@ -94,7 +110,7 @@ public final class LegendDialog {
         Region swatch = new Region();
         swatch.setMinSize(22, 22);
         swatch.setMaxSize(22, 22);
-        swatch.setStyle("-fx-background-color: " + color + "; -fx-background-radius: 11; -fx-border-color: #CBD5E1; -fx-border-radius: 11;");
+        swatch.setStyle("-fx-background-color: " + color + "; -fx-background-radius: 11; -fx-border-color: #4A6E9E; -fx-border-radius: 11;");
         HBox row = new HBox(10, swatch, Ui.label(text, "legend-text"));
         row.setAlignment(Pos.CENTER_LEFT);
         return row;
@@ -113,7 +129,7 @@ public final class LegendDialog {
 
     private static HBox termRow(String term, String text) {
         Label name = Ui.label(term, "legend-term");
-        name.setMinWidth(72);
+        name.setMinWidth(108);
         HBox row = new HBox(10, name, Ui.label(text, "legend-text"));
         row.setAlignment(Pos.CENTER_LEFT);
         return row;
@@ -121,14 +137,16 @@ public final class LegendDialog {
 
     private static String taskHint(String taskIndex) {
         return switch (taskIndex) {
-            case "01" -> "BFS и DFS показывают порядок обхода. Веса рёбер видны на графе, "
-                    + "но не меняют порядок обхода; вес дерева приведён справочно.";
-            case "02" -> "Сеть направленная. На каждой дуге подписано f/c. Пунктирные дуги — "
-                    + "остаточная сеть; δ показывает, насколько ещё можно увеличить поток.";
-            case "03" -> "Алгоритм Краскала добавляет рёбра по возрастанию веса. K1, K2 — "
-                    + "компоненты; красное пунктирное ребро отклонено, потому что образовало бы цикл.";
+            case "01" -> "BFS (Breadth First Search) и DFS (Depth First Search) показывают порядок обхода. "
+                    + "Веса рёбер видны на графе, но не меняют порядок обхода; вес дерева приведён справочно.";
+            case "02" -> "Сеть направленная. На каждой дуге подписано f/c. Пунктирные дуги — остаточная сеть; "
+                    + "δ показывает, насколько ещё можно увеличить поток. Эдмондс—Карп — реализация метода "
+                    + "Форда—Фалкерсона с поиском дополняющего пути в ширину.";
+            case "03" -> "Алгоритм Краскала добавляет рёбра по возрастанию веса. МСД (MST) — минимальное остовное дерево. "
+                    + "K1, K2 — компоненты; красное пунктирное ребро отклонено, потому что образовало бы цикл. "
+                    + "Make-Set, Find-Set и Union — операции системы непересекающихся множеств (DSU).";
             case "04" -> "Дейкстра ищет путь между выбранными вершинами. d — текущее расстояние, "
-                    + "prev — предыдущая вершина; фиолетовым выделен итоговый путь.";
+                    + "prev — предыдущая вершина; фиолетовым выделен итоговый путь. Отрицательные веса недопустимы.";
             default -> "Используйте подписи на холсте и панель шагов справа.";
         };
     }
