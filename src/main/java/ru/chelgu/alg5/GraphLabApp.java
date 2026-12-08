@@ -16,11 +16,13 @@ import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
 import ru.chelgu.alg5.ui.AbstractTaskView;
+import ru.chelgu.alg5.ui.ComplexityView;
 import ru.chelgu.alg5.ui.FlowView;
 import ru.chelgu.alg5.ui.MstView;
 import ru.chelgu.alg5.ui.ShortestPathView;
@@ -31,20 +33,28 @@ import ru.chelgu.alg5.ui.Ui;
 public final class GraphLabApp extends Application {
     private final StackPane content = new StackPane();
     private final ToggleGroup navigation = new ToggleGroup();
-    private AbstractTaskView[] views;
+    private AbstractTaskView[] taskViews;
+    private Region[] pages;
     private int currentIndex;
 
     @Override
     public void start(Stage stage) {
-        views = new AbstractTaskView[]{
+        taskViews = new AbstractTaskView[]{
                 new TraversalView(),
                 new FlowView(),
                 new MstView(),
                 new ShortestPathView()
         };
-        for (AbstractTaskView view : views) {
-            view.setVisible(false);
-            content.getChildren().add(view);
+        pages = new Region[]{
+                taskViews[0],
+                taskViews[1],
+                taskViews[2],
+                taskViews[3],
+                new ComplexityView()
+        };
+        for (Region page : pages) {
+            page.setVisible(false);
+            content.getChildren().add(page);
         }
 
         BorderPane root = new BorderPane();
@@ -85,11 +95,12 @@ public final class GraphLabApp extends Application {
         ToggleButton tab2 = tab("02", "Макс. поток", 1);
         ToggleButton tab3 = tab("03", "Остовное дерево", 2);
         ToggleButton tab4 = tab("04", "Кратчайший путь", 3);
+        ToggleButton tab5 = tab("05", "Сложность", 4);
         GridPane tabs = new GridPane();
         tabs.setHgap(5);
         tabs.setAlignment(Pos.CENTER);
         tabs.getStyleClass().add("nav-tabs");
-        ToggleButton[] tabButtons = {tab1, tab2, tab3, tab4};
+        ToggleButton[] tabButtons = {tab1, tab2, tab3, tab4, tab5};
         for (int i = 0; i < tabButtons.length; i++) {
             ColumnConstraints column = new ColumnConstraints();
             column.setPercentWidth(100.0 / tabButtons.length);
@@ -140,20 +151,20 @@ public final class GraphLabApp extends Application {
     }
 
     private void select(int index) {
-        if (index < 0 || index >= views.length) {
+        if (index < 0 || index >= pages.length) {
             return;
         }
         currentIndex = index;
-        for (int i = 0; i < views.length; i++) {
-            views[i].setVisible(i == index);
-            views[i].setManaged(i == index);
+        for (int i = 0; i < pages.length; i++) {
+            pages[i].setVisible(i == index);
+            pages[i].setManaged(i == index);
         }
         ToggleButton selected = (ToggleButton) navigation.getToggles().get(index);
         selected.setSelected(true);
     }
 
     private void installShortcuts(Scene scene) {
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < pages.length; i++) {
             final int index = i;
             scene.getAccelerators().put(
                     new KeyCodeCombination(KeyCode.valueOf("DIGIT" + (i + 1)), KeyCombination.ALT_DOWN),
@@ -161,7 +172,11 @@ public final class GraphLabApp extends Application {
         }
         scene.getAccelerators().put(
                 new KeyCodeCombination(KeyCode.P, KeyCombination.ALT_DOWN),
-                () -> views[currentIndex].openPresets());
+                () -> {
+                    if (currentIndex < taskViews.length) {
+                        taskViews[currentIndex].openPresets();
+                    }
+                });
     }
 
     public static void main(String[] args) {
